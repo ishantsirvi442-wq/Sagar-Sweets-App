@@ -67,6 +67,18 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 /* Mobile business-app layout: keep every existing module and menu action intact. */
 .mobile-brand{display:flex;align-items:center;gap:14px;min-width:0}.mobile-brand-title{font-size:21px;font-weight:750;letter-spacing:.3px;color:#fff;white-space:nowrap}.mobile-brand small{display:none}
 .mobile-bottom-nav{display:none}
+.mobile-menu-page{display:none}
+@media(max-width:600px){
+ .mobile-menu-page.active{display:block}
+ .mobile-menu-group{background:#fff;border:1px solid #dce9f1;border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 3px 12px #263b4a0a}
+ .mobile-menu-group h2{font-size:17px;color:#45495a;margin:3px 0 12px}
+ .mobile-menu-row{width:100%;display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 4px;border:0;border-bottom:1px solid #e9edf0;border-radius:0;background:#fff;color:#444858;text-align:left;font-size:15px;font-weight:500;white-space:normal}
+ .mobile-menu-row:last-child{border-bottom:0}
+ .mobile-menu-row>span{width:32px;flex:0 0 32px;text-align:center;font-size:22px}
+ .mobile-menu-row>b{font-weight:500;flex:1}
+ .mobile-menu-row>i{font-style:normal;color:#1680ca;font-size:27px;font-weight:300}
+ .mobile-menu-language select{width:auto;max-width:112px;min-height:38px;padding:5px;font-size:14px}
+}
 @media(max-width:600px){
  body{background:#eaf5fb;padding-bottom:76px}
  header{background:#fff;color:#303447;padding:10px 15px;box-shadow:0 2px 9px #18263818;min-height:70px}
@@ -107,6 +119,27 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 <div id="loginScreen" class="hidden"><div id="loginCard"><img class="sagar-brand-logo login-brand-logo" src="icons/sagar-logo.svg?v=7" alt="Sagar Sweets Logo"><p>Stock App Login</p><label>Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="आपका Firebase Admin email"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button type="button" class="save" id="loginBtn">Login</button><div id="loginMsg"></div><p class="note">एक बार Login करें। Logout करने तक ऐप आपको याद रखेगा। केवल अधिकृत Admin Login कर सकेगा।</p></div></div>
 <div id="app"><header><div class="topline"><div class="mobile-brand"><img class="sagar-brand-logo header-brand-logo" src="icons/sagar-logo.svg?v=7" alt="Sagar Sweets Logo"><div class="mobile-brand-title">SAGAR SWEET</div><small>Business Inventory Management</small></div></div></header>
 <nav><details class="menu-panel" id="mainMenu"><summary>☰ MENU — सभी विकल्प</summary><div class="menu-items"><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="in">Stock In</button><button data-tab="out">Stock Out</button><button data-tab="master">Items Master</button><button data-tab="itemList">Item List</button><button data-tab="report">Stock Report</button><button data-tab="branchReport">Branch Wise Stock Report</button><button data-tab="lowStock">Low Stock</button><button data-tab="orders" data-target="order-entry-card">Order Book</button><button data-tab="orderList">Order List</button><button data-tab="history">History</button><button data-tab="backup">Backup</button><hr class="menu-divider"><label for="languageSelect">Language / भाषा</label><select id="languageSelect" aria-label="Language"><option value="hi">हिंदी</option><option value="en">English</option></select><button id="logoutBtn" class="del">Logout</button></div></details></nav>
+<section id="menuPage" class="tab mobile-menu-page">
+ <div class="mobile-menu-group"><h2>Stock Management</h2>
+  <button class="mobile-menu-row" data-menu-tab="in"><span>📥</span><b>Stock In</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="out"><span>📤</span><b>Stock Out</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="master"><span>📦</span><b>Items Master</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="itemList"><span>▤</span><b>Item List</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="report"><span>📊</span><b>Stock Report</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="branchReport"><span>🏬</span><b>Branch Wise Stock Report</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="lowStock"><span>⚠️</span><b>Low Stock</b><i>›</i></button>
+ </div>
+ <div class="mobile-menu-group"><h2>Orders</h2>
+  <button class="mobile-menu-row" data-menu-tab="orders"><span>📝</span><b>Order Book</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="orderList"><span>📋</span><b>Order List</b><i>›</i></button>
+ </div>
+ <div class="mobile-menu-group"><h2>History & Settings</h2>
+  <button class="mobile-menu-row" data-menu-tab="history"><span>🕘</span><b>History</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="backup"><span>💾</span><b>Backup</b><i>›</i></button>
+  <div class="mobile-menu-row mobile-menu-language"><span>🌐</span><b>Language / भाषा</b><select id="mobileLanguageSelect"><option value="hi">हिंदी</option><option value="en">English</option></select></div>
+  <button class="mobile-menu-row" id="mobileLogoutButton"><span>↪</span><b>Logout</b><i>›</i></button>
+ </div>
+</section>
 <div class="mobile-bottom-nav no-print" id="mobileBottomNav"><button type="button" data-mobile-tab="dashboard"><span class="mobile-nav-icon">⌂</span><span>HOME</span></button><button type="button" data-mobile-tab="dashboard"><span class="mobile-nav-icon">▥</span><span>DASHBOARD</span></button><button type="button" data-mobile-tab="itemList"><span class="mobile-nav-icon">◇</span><span>ITEMS</span></button><button type="button" id="mobileMenuButton"><span class="mobile-nav-icon">☰</span><span>MENU</span></button></div>
 <main>
 <section id="dashboard" class="tab active">
@@ -442,7 +475,10 @@ function restoreLastOpenTab(){
 // Add a consistent Back-to-Dashboard control to every menu screen.
 document.querySelectorAll("main .tab:not(#dashboard)").forEach(sec=>{if(sec.querySelector(".tab-back"))return;const back=document.createElement("button");back.type="button";back.className="tab-back no-print";back.textContent="← वापस Dashboard";back.onclick=()=>{activateTab("dashboard");window.scrollTo({top:0,behavior:"smooth"});};sec.insertBefore(back,sec.firstChild);});
 document.querySelectorAll("#mobileBottomNav button[data-mobile-tab]").forEach(b=>b.onclick=()=>{activateTab(b.dataset.mobileTab,false);if(b.dataset.mobileTab==="dashboard")dashboard();document.getElementById("mainMenu").open=false;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x===b));window.scrollTo({top:0,behavior:"smooth"});});
-$("mobileMenuButton").onclick=()=>{const menu=$("mainMenu");menu.open=!menu.open;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.id==="mobileMenuButton"&&menu.open));};
+$("mobileMenuButton").onclick=()=>{activateTab("menuPage",false);$("mainMenu").open=false;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.id==="mobileMenuButton"));window.scrollTo({top:0,behavior:"smooth"});};
+document.querySelectorAll("#menuPage button[data-menu-tab]").forEach(b=>b.onclick=()=>{const tab=b.dataset.menuTab;activateTab(tab,false);if(tab==="report"){reportSearchDone=false;report();}if(tab==="lowStock"){lowStockSearchDone=false;$("lowStockTable").innerHTML='<p class="note">Low Stock देखने के लिए Search दबाएँ।</p>';}if(tab==="orders"){const el=document.querySelector(".order-entry-card");if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),80);}document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.remove("active"));window.scrollTo({top:0,behavior:"smooth"});});
+$("mobileLanguageSelect").value=$("languageSelect").value;$("mobileLanguageSelect").onchange=()=>{$("languageSelect").value=$("mobileLanguageSelect").value;$("languageSelect").dispatchEvent(new Event("change"));};
+$("mobileLogoutButton").onclick=()=>$("logoutBtn").click();
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.dataset.mobileTab===b.dataset.tab));activateTab(b.dataset.tab,false);if(b.dataset.tab==="report"){reportSearchDone=false;report();}
 if(b.dataset.tab==="dashboard")dashboard();
 if(b.dataset.tab==="lowStock"){lowStockSearchDone=false;$("lowStockTable").innerHTML='<p class="note">Low Stock देखने के लिए Search दबाएँ।</p>'; }let target=b.dataset.target;if(target){let el=document.querySelector("."+target);if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),80)}else window.scrollTo({top:0,behavior:"smooth"});$("mainMenu").open=false});
