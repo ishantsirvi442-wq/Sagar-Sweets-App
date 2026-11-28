@@ -64,6 +64,37 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 .print-brand,.print-footer{display:none}
 .tab-back{display:flex;align-items:center;gap:8px;margin:0 0 12px;width:auto;background:#fff;color:#641b2b;border:1px solid #d9c5c8;font-weight:800}
 @media print{.tab-back{display:none!important}}
+/* Mobile business-app layout: keep every existing module and menu action intact. */
+.mobile-brand{display:flex;align-items:center;gap:14px;min-width:0}.mobile-brand-title{font-size:21px;font-weight:750;letter-spacing:.3px;color:#fff;white-space:nowrap}.mobile-brand small{display:none}
+.mobile-bottom-nav{display:none}
+@media(max-width:600px){
+ body{background:#eaf5fb;padding-bottom:76px}
+ header{background:#fff;color:#303447;padding:10px 15px;box-shadow:0 2px 9px #18263818;min-height:70px}
+ header .topline{align-items:center}
+ .mobile-brand{gap:13px}
+ .header-brand-logo{width:62px;height:52px;object-position:center;border-radius:50%;border:1px solid #d8e7f0;padding:5px}
+ .mobile-brand-title{color:#3c4050;font-size:21px;font-weight:650;letter-spacing:.2px}
+ nav{position:static;background:transparent;padding:0;border:0;box-shadow:none;height:0;z-index:20}
+ .menu-panel{position:relative}
+ .menu-panel>summary{display:none}
+ .menu-items{display:none}
+ .menu-panel[open] .menu-items{display:grid;position:fixed;left:12px;right:12px;bottom:78px;max-height:72vh;overflow:auto;background:#fff;border:1px solid #dce8ef;border-radius:16px;padding:12px;box-shadow:0 12px 35px #172a3b35;z-index:40;grid-template-columns:1fr 1fr;gap:8px}
+ .menu-items button{background:#f8fbfd;border:1px solid #e5edf2;padding:11px 10px;font-size:13px}
+ .menu-items .menu-divider,.menu-items label,.menu-items select{grid-column:1/-1}
+ .menu-items #logoutBtn{grid-column:1/-1}
+ main{padding:12px 12px 18px;max-width:100%}
+ .dash-hero{background:#fff;color:#394052;border:1px solid #dce9f1;border-radius:16px;padding:17px;margin-bottom:12px;box-shadow:0 3px 10px #263b4a0b}
+ .dash-hero h2{color:#3d4252;font-size:19px;margin:0 0 5px}
+ .dash-hero p{color:#687386}
+ .stat-grid{gap:10px}
+ .stat-card{border:1px solid #e0eaf0;border-radius:14px;box-shadow:0 3px 10px #263b4a0a}
+ .card{border-color:#dce9f1;box-shadow:0 3px 12px #263b4a0a}
+ .mobile-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;height:68px;padding:5px 4px max(5px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce6ec;box-shadow:0 -3px 14px #1f344012;z-index:50}
+ .mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;border-radius:8px;color:#4d5261;font-size:11px;font-weight:550;padding:2px;white-space:normal}
+ .mobile-bottom-nav button.active{color:#1677c8;background:transparent}
+ .mobile-nav-icon{font-size:26px;line-height:27px;font-weight:400}
+}
+
 
 #appToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:9999;width:calc(100% - 32px);max-width:420px;background:#fff;border:1px solid #dcefe3;border-left:5px solid #287a52;border-radius:14px;padding:14px 16px;box-shadow:0 12px 35px #24101830;display:flex;align-items:center;gap:12px;opacity:0;visibility:hidden;transition:opacity .22s,transform .22s,visibility .22s}#appToast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}#appToast .toast-icon{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:#e7f5ed;color:#287a52;font-size:20px;font-weight:900}#appToast strong{display:block;color:#245b40;font-size:15px}#appToast span{display:block;color:#766d70;font-size:12px;margin-top:2px}
 
@@ -74,8 +105,9 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 </head><body>
 <div id="appToast" role="status" aria-live="polite"><div class="toast-icon">✓</div><div><strong id="toastTitle">Download Complete</strong><span id="toastMessage">Backup file saved successfully.</span></div></div>
 <div id="loginScreen" class="hidden"><div id="loginCard"><img class="sagar-brand-logo login-brand-logo" src="icons/sagar-logo.svg?v=7" alt="Sagar Sweets Logo"><p>Stock App Login</p><label>Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="आपका Firebase Admin email"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button type="button" class="save" id="loginBtn">Login</button><div id="loginMsg"></div><p class="note">एक बार Login करें। Logout करने तक ऐप आपको याद रखेगा। केवल अधिकृत Admin Login कर सकेगा।</p></div></div>
-<div id="app"><header><div class="topline"><div><img class="sagar-brand-logo header-brand-logo" src="icons/sagar-logo.svg?v=7" alt="Sagar Sweets Logo"><small>Business Inventory Management</small></div></div></header>
+<div id="app"><header><div class="topline"><div class="mobile-brand"><img class="sagar-brand-logo header-brand-logo" src="icons/sagar-logo.svg?v=7" alt="Sagar Sweets Logo"><div class="mobile-brand-title">SAGAR SWEET</div><small>Business Inventory Management</small></div></div></header>
 <nav><details class="menu-panel" id="mainMenu"><summary>☰ MENU — सभी विकल्प</summary><div class="menu-items"><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="in">Stock In</button><button data-tab="out">Stock Out</button><button data-tab="master">Items Master</button><button data-tab="itemList">Item List</button><button data-tab="report">Stock Report</button><button data-tab="branchReport">Branch Wise Stock Report</button><button data-tab="lowStock">Low Stock</button><button data-tab="orders" data-target="order-entry-card">Order Book</button><button data-tab="orderList">Order List</button><button data-tab="history">History</button><button data-tab="backup">Backup</button><hr class="menu-divider"><label for="languageSelect">Language / भाषा</label><select id="languageSelect" aria-label="Language"><option value="hi">हिंदी</option><option value="en">English</option></select><button id="logoutBtn" class="del">Logout</button></div></details></nav>
+<div class="mobile-bottom-nav no-print" id="mobileBottomNav"><button type="button" data-mobile-tab="dashboard"><span class="mobile-nav-icon">⌂</span><span>HOME</span></button><button type="button" data-mobile-tab="dashboard"><span class="mobile-nav-icon">▥</span><span>DASHBOARD</span></button><button type="button" data-mobile-tab="itemList"><span class="mobile-nav-icon">◇</span><span>ITEMS</span></button><button type="button" id="mobileMenuButton"><span class="mobile-nav-icon">☰</span><span>MENU</span></button></div>
 <main>
 <section id="dashboard" class="tab active">
  <div class="dash-hero"><h2>SAGAR SWEET PVT.LTD</h2><p>Stock और Factory Orders का लाइव सारांश • <span id="dashDate"></span></p></div>
@@ -409,7 +441,9 @@ function restoreLastOpenTab(){
 }
 // Add a consistent Back-to-Dashboard control to every menu screen.
 document.querySelectorAll("main .tab:not(#dashboard)").forEach(sec=>{if(sec.querySelector(".tab-back"))return;const back=document.createElement("button");back.type="button";back.className="tab-back no-print";back.textContent="← वापस Dashboard";back.onclick=()=>{activateTab("dashboard");window.scrollTo({top:0,behavior:"smooth"});};sec.insertBefore(back,sec.firstChild);});
-document.querySelectorAll("nav button[data-tab]").forEach(b=>b.onclick=()=>{activateTab(b.dataset.tab,false);if(b.dataset.tab==="report"){reportSearchDone=false;report();}
+document.querySelectorAll("#mobileBottomNav button[data-mobile-tab]").forEach(b=>b.onclick=()=>{activateTab(b.dataset.mobileTab,false);if(b.dataset.mobileTab==="dashboard")dashboard();document.getElementById("mainMenu").open=false;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x===b));window.scrollTo({top:0,behavior:"smooth"});});
+$("mobileMenuButton").onclick=()=>{const menu=$("mainMenu");menu.open=!menu.open;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.id==="mobileMenuButton"&&menu.open));};
+document.querySelectorAll("nav button[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.dataset.mobileTab===b.dataset.tab));activateTab(b.dataset.tab,false);if(b.dataset.tab==="report"){reportSearchDone=false;report();}
 if(b.dataset.tab==="dashboard")dashboard();
 if(b.dataset.tab==="lowStock"){lowStockSearchDone=false;$("lowStockTable").innerHTML='<p class="note">Low Stock देखने के लिए Search दबाएँ।</p>'; }let target=b.dataset.target;if(target){let el=document.querySelector("."+target);if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),80)}else window.scrollTo({top:0,behavior:"smooth"});$("mainMenu").open=false});
 document.querySelectorAll("#dashboard .stat-card[data-open-tab]").forEach(card=>{
