@@ -120,24 +120,23 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 <div id="app"><header><div class="topline"><div class="mobile-brand"><img class="sagar-brand-logo header-brand-logo" src="icons/sagar-logo.svg?v=7" alt="Sagar Sweets Logo"><div class="mobile-brand-title">SAGAR SWEET</div><small>Business Inventory Management</small></div></div></header>
 <nav><details class="menu-panel" id="mainMenu"><summary>☰ MENU — सभी विकल्प</summary><div class="menu-items"><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="in">Stock In</button><button data-tab="out">Stock Out</button><button data-tab="master">Items Master</button><button data-tab="itemList">Item List</button><button data-tab="report">Stock Report</button><button data-tab="branchReport">Branch Wise Stock Report</button><button data-tab="lowStock">Low Stock</button><button data-tab="orders" data-target="order-entry-card">Order Book</button><button data-tab="orderList">Order List</button><button data-tab="history">History</button><button data-tab="backup">Backup</button><hr class="menu-divider"><label for="languageSelect">Language / भाषा</label><select id="languageSelect" aria-label="Language"><option value="hi">हिंदी</option><option value="en">English</option></select><button id="logoutBtn" class="del">Logout</button></div></details></nav>
 <section id="menuPage" class="tab mobile-menu-page">
- <div class="mobile-menu-group"><h2>Stock Management</h2>
-  <button class="mobile-menu-row" data-menu-tab="in"><span>📥</span><b>Stock In</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="out"><span>📤</span><b>Stock Out</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="master"><span>📦</span><b>Items Master</b><i>›</i></button>
+ <div class="mobile-menu-group"><h2>My Business</h2>
+  <button class="mobile-menu-row" data-menu-tab="dashboard"><span>⌂</span><b>Dashboard</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="in"><span>＋</span><b>Stock In</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="out"><span>↗</span><b>Stock Out</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="master"><span>▣</span><b>Items Master</b><i>›</i></button>
   <button class="mobile-menu-row" data-menu-tab="itemList"><span>▤</span><b>Item List</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="report"><span>📊</span><b>Stock Report</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="branchReport"><span>🏬</span><b>Branch Wise Stock Report</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="lowStock"><span>⚠️</span><b>Low Stock</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="report"><span>▥</span><b>Stock Report</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="branchReport"><span>▦</span><b>Branch Wise Stock Report</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="lowStock"><span>⚠</span><b>Low Stock</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="orders"><span>▣</span><b>Order Book</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="orderList"><span>☷</span><b>Order List</b><i>›</i></button>
  </div>
- <div class="mobile-menu-group"><h2>Orders</h2>
-  <button class="mobile-menu-row" data-menu-tab="orders"><span>📝</span><b>Order Book</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="orderList"><span>📋</span><b>Order List</b><i>›</i></button>
- </div>
- <div class="mobile-menu-group"><h2>History & Settings</h2>
-  <button class="mobile-menu-row" data-menu-tab="history"><span>🕘</span><b>History</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="backup"><span>💾</span><b>Backup</b><i>›</i></button>
-  <div class="mobile-menu-row mobile-menu-language"><span>🌐</span><b>Language / भाषा</b><select id="mobileLanguageSelect"><option value="hi">हिंदी</option><option value="en">English</option></select></div>
-  <button class="mobile-menu-row" id="mobileLogoutButton"><span>↪</span><b>Logout</b><i>›</i></button>
+ <div class="mobile-menu-group"><h2>Important Utilities</h2>
+  <button class="mobile-menu-row" data-menu-tab="history"><span>◷</span><b>History</b><i>›</i></button>
+  <button class="mobile-menu-row" data-menu-tab="backup"><span>▣</span><b>Backup</b><i>›</i></button>
+  <div class="mobile-menu-row mobile-menu-language"><span>◎</span><b>Language / भाषा</b><select id="mobileLanguageSelect"><option value="hi">हिंदी</option><option value="en">English</option></select></div>
+  <button class="mobile-menu-row" id="mobileLogoutButton"><span>⇥</span><b>Logout</b><i>›</i></button>
  </div>
 </section>
 <div class="mobile-bottom-nav no-print" id="mobileBottomNav"><button type="button" data-mobile-tab="dashboard"><span class="mobile-nav-icon">⌂</span><span>HOME</span></button><button type="button" data-mobile-tab="dashboard"><span class="mobile-nav-icon">▥</span><span>DASHBOARD</span></button><button type="button" data-mobile-tab="itemList"><span class="mobile-nav-icon">◇</span><span>ITEMS</span></button><button type="button" id="mobileMenuButton"><span class="mobile-nav-icon">☰</span><span>MENU</span></button></div>
