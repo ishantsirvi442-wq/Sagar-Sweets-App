@@ -242,6 +242,59 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 }
 </style>
 
+
+<style id="erp-print-full-width-fix">
+@media print {
+  #app {
+    display:block !important;
+    position:static !important;
+    width:100% !important;
+    min-height:0 !important;
+    height:auto !important;
+    margin:0 !important;
+    padding:0 !important;
+    grid-template-columns:none !important;
+    grid-template-rows:none !important;
+    background:#fff !important;
+  }
+  #app > header, #app > nav { display:none !important; }
+  #app > main {
+    display:block !important;
+    position:static !important;
+    grid-column:auto !important;
+    grid-row:auto !important;
+    width:100% !important;
+    max-width:none !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    background:#fff !important;
+  }
+  #app > main .tab,
+  #app > main .tab.active {
+    width:100% !important;
+    max-width:none !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+  #app > main .card { width:100% !important; max-width:none !important; }
+  #rtable, #branchRtable, #htable, #orderTable, #plist {
+    width:100% !important;
+    max-width:none !important;
+    overflow:visible !important;
+  }
+  #rtable table, #branchRtable table, #htable table,
+  #orderTable table, #plist table {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    table-layout:fixed !important;
+  }
+}
+</style>
+
 </head><body>
 <div id="appToast" role="status" aria-live="polite"><div class="toast-icon">✓</div><div><strong id="toastTitle">Download Complete</strong><span id="toastMessage">Backup file saved successfully.</span></div></div>
 <div id="loginScreen" class="hidden"><div id="loginCard"><img class="sagar-brand-logo login-brand-logo" src="icons/sagar-logo.svg?v=7" alt="Sagar Sweets Logo"><p>Stock App Login</p><label>Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="आपका Firebase Admin email"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button type="button" class="save" id="loginBtn">Login</button><div id="loginMsg"></div><p class="note">एक बार Login करें। Logout करने तक ऐप आपको याद रखेगा। केवल अधिकृत Admin Login कर सकेगा।</p></div></div>
