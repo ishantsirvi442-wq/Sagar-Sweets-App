@@ -885,4 +885,72 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 })();
 </script>
 
+
+<style id="marg-blue-dashboard">
+/* Blue professional ERP dashboard theme. Visual-only overrides; no module logic or data changes. */
+:root {
+ --erp-blue:#1769aa; --erp-blue-dark:#124c7c; --erp-blue-soft:#eaf3fb;
+ --erp-bg:#f3f6fa; --erp-line:#dce5ef; --erp-ink:#303b4b;
+}
+@media (max-width:700px) {
+ body { background:var(--erp-bg) !important; }
+ #app > header {
+   background:linear-gradient(110deg,#123f68,#1769aa 65%,#2687c9) !important;
+   border-bottom:3px solid #8fc5e9 !important;
+   box-shadow:0 2px 12px #153c5e22 !important;
+ }
+ #app > header .mobile-brand-title { color:#fff !important; }
+ #app > header .header-brand-logo {
+   border:1px solid #d5e8f7 !important; background:#fff !important;
+ }
+ #app > main { background:var(--erp-bg) !important; }
+ #app > main .dash-hero {
+   background:linear-gradient(115deg,#124c7c,#1769aa 72%,#2785c3) !important;
+   border:0 !important; border-left:4px solid #8fc5e9 !important;
+   color:#fff !important; border-radius:12px !important;
+   box-shadow:0 5px 15px #174c7720 !important;
+ }
+ #app > main .dash-hero h2 { color:#fff !important; }
+ #app > main .dash-hero p { color:#e5f2fc !important; }
+ #app > main .stat-card,
+ #app > main .card {
+   background:#fff !important; border:1px solid var(--erp-line) !important;
+   border-radius:12px !important;
+   box-shadow:0 3px 12px #233f5b0c !important;
+ }
+ #app > main .stat-card { border-top:3px solid #6eadd8 !important; }
+ #app > main .stat-card .stat-label {
+   color:#536477 !important; font-weight:750 !important;
+ }
+ #app > main .stat-card .stat-value {
+   color:var(--erp-blue-dark) !important; font-weight:850 !important;
+ }
+ #app > main h2, #app > main h3 { color:var(--erp-blue-dark) !important; }
+ #app > main label { color:#596b7d !important; }
+ #app > main input:focus, #app > main select:focus {
+   outline:2px solid #1769aa33 !important; border-color:var(--erp-blue) !important;
+ }
+ #app > main button.save,
+ #app > main button.active,
+ #app > main .tab-back {
+   background:linear-gradient(105deg,#124c7c,#1769aa) !important;
+   border-color:#1769aa !important; color:#fff !important;
+ }
+ #app > main table th { background:#eaf3fb !important; color:#124c7c !important; }
+ #mobileBottomNav {
+   background:#fff !important; border-top:1px solid #d7e3ee !important;
+   box-shadow:0 -3px 14px #173c5c12 !important;
+ }
+ #mobileBottomNav button { color:#566779 !important; }
+ #mobileBottomNav button.active { color:#1769aa !important; background:#edf5fc !important; }
+ #menuPage.erp-drawer-open { background:#f5f8fc !important; }
+ #menuPage.erp-drawer-open .mobile-menu-group {
+   border-color:#dce7f1 !important; background:#fff !important;
+ }
+ #menuPage.erp-drawer-open .mobile-menu-group h2 { color:#124c7c !important; }
+ #menuPage.erp-drawer-open .mobile-menu-row>i { color:#1769aa !important; }
+ #appToast { border-left-color:#1769aa !important; }
+}
+</style>
+
 </body></html>
