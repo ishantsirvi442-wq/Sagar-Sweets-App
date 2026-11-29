@@ -71,6 +71,13 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 @media(max-width:600px){
  .mobile-menu-page.active{display:block}
  .mobile-menu-group{background:#fff;border:1px solid #dce9f1;border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 3px 12px #263b4a0a}
+ .mobile-menu-category{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;border:0;color:#14577f;text-align:left;font-size:17px;font-weight:750;padding:4px 0;min-height:42px}
+ .mobile-menu-category>i{font-style:normal;color:#1680ca;font-size:25px;font-weight:400;transition:transform .15s}
+ .mobile-menu-category[aria-expanded="true"]>i{transform:rotate(90deg)}
+ .mobile-menu-children[hidden]{display:none!important}
+ .mobile-menu-children{display:block}
+ .mobile-menu-children .mobile-menu-row:first-child{margin-top:6px}
+
  .mobile-menu-group h2{font-size:17px;color:#45495a;margin:3px 0 12px}
  .mobile-menu-row{width:100%;display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 4px;border:0;border-bottom:1px solid #e9edf0;border-radius:0;background:#fff;color:#444858;text-align:left;font-size:15px;font-weight:500;white-space:normal}
  .mobile-menu-row:last-child{border-bottom:0}
@@ -301,33 +308,16 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 <div id="app"><header><div class="topline"><div class="mobile-brand"><img class="sagar-brand-logo header-brand-logo" src="icons/sagar-logo.svg?v=7" alt="Sagar Sweets Logo"><div class="mobile-brand-title">SAGAR SWEET</div><small>Business Inventory Management</small></div></div></header>
 <nav><details class="menu-panel" id="mainMenu"><summary>☰ MENU — सभी विकल्प</summary><div class="menu-items"><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="in">Stock In</button><button data-tab="out">Stock Out</button><button data-tab="master">Items Master</button><button data-tab="bulkUpload">Bulk Upload</button><button data-tab="itemList">Item List</button><button data-tab="report">Stock Report</button><button data-tab="branchReport">Branch Wise Stock Report</button><button data-tab="lowStock">Low Stock</button><button data-tab="orders" data-target="order-entry-card">Order Book</button><button data-tab="orderList">Order List</button><button data-tab="history">History</button><button data-tab="backup">Backup</button><hr class="menu-divider"><label for="languageSelect">Language / भाषा</label><select id="languageSelect" aria-label="Language"><option value="hi">हिंदी</option><option value="en">English</option></select><button id="logoutBtn" class="del">Logout</button></div></details></nav>
 <section id="menuPage" class="tab mobile-menu-page">
- <div class="mobile-menu-group"><h2>HOME</h2>
-  <button class="mobile-menu-row" data-menu-tab="dashboard"><span>⌂</span><b>Dashboard</b><i>›</i></button>
+ <div class="mobile-menu-group">
+  <button class="mobile-menu-category home-category" type="button" data-menu-group-toggle aria-expanded="true"><span>HOME</span></button>
+  <div class="mobile-menu-children"><button class="mobile-menu-row" data-menu-tab="dashboard"><span>⌂</span><b>Dashboard</b><i>›</i></button></div>
  </div>
- <div class="mobile-menu-group"><h2>STOCK &gt;</h2>
-  <button class="mobile-menu-row" data-menu-tab="in"><span>＋</span><b>Stock In</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="out"><span>↗</span><b>Stock Out</b><i>›</i></button>
- </div>
- <div class="mobile-menu-group"><h2>ITEMS &gt;</h2>
-  <button class="mobile-menu-row" data-menu-tab="master"><span>▣</span><b>Items Master</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="itemList"><span>▤</span><b>Items List</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="bulkUpload"><span>⇧</span><b>Items Upload</b><i>›</i></button>
- </div>
- <div class="mobile-menu-group"><h2>REPORT &gt;</h2>
-  <button class="mobile-menu-row" data-menu-tab="report"><span>▥</span><b>Stock Report</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="branchReport"><span>▦</span><b>Branch Report</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="lowStock"><span>⚠</span><b>Low Stock Report</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="history"><span>◷</span><b>History Report</b><i>›</i></button>
- </div>
- <div class="mobile-menu-group"><h2>ORDER &gt;</h2>
-  <button class="mobile-menu-row" data-menu-tab="orders"><span>▣</span><b>Order Book</b><i>›</i></button>
-  <button class="mobile-menu-row" data-menu-tab="orderList"><span>☷</span><b>Order List</b><i>›</i></button>
- </div>
- <div class="mobile-menu-group"><h2>IMPORTANT UTILITIES &gt;</h2>
+ <div class="mobile-menu-group"><button class="mobile-menu-category" type="button" data-menu-group-toggle aria-expanded="false"><span>STOCK</span><i>›</i></button><div class="mobile-menu-children" hidden><button class="mobile-menu-row" data-menu-tab="in"><span>＋</span><b>Stock In</b><i>›</i></button><button class="mobile-menu-row" data-menu-tab="out"><span>↗</span><b>Stock Out</b><i>›</i></button></div></div><div class="mobile-menu-group"><button class="mobile-menu-category" type="button" data-menu-group-toggle aria-expanded="false"><span>ITEMS</span><i>›</i></button><div class="mobile-menu-children" hidden><button class="mobile-menu-row" data-menu-tab="master"><span>▣</span><b>Items Master</b><i>›</i></button><button class="mobile-menu-row" data-menu-tab="itemList"><span>▤</span><b>Items List</b><i>›</i></button><button class="mobile-menu-row" data-menu-tab="bulkUpload"><span>⇧</span><b>Items Upload</b><i>›</i></button></div></div><div class="mobile-menu-group"><button class="mobile-menu-category" type="button" data-menu-group-toggle aria-expanded="false"><span>REPORT</span><i>›</i></button><div class="mobile-menu-children" hidden><button class="mobile-menu-row" data-menu-tab="report"><span>▥</span><b>Stock Report</b><i>›</i></button><button class="mobile-menu-row" data-menu-tab="branchReport"><span>▦</span><b>Branch Report</b><i>›</i></button><button class="mobile-menu-row" data-menu-tab="lowStock"><span>⚠</span><b>Low Stock Report</b><i>›</i></button><button class="mobile-menu-row" data-menu-tab="history"><span>◷</span><b>History Report</b><i>›</i></button></div></div><div class="mobile-menu-group"><button class="mobile-menu-category" type="button" data-menu-group-toggle aria-expanded="false"><span>ORDER</span><i>›</i></button><div class="mobile-menu-children" hidden><button class="mobile-menu-row" data-menu-tab="orders"><span>▣</span><b>Order Book</b><i>›</i></button><button class="mobile-menu-row" data-menu-tab="orderList"><span>☷</span><b>Order List</b><i>›</i></button></div></div>
+ <div class="mobile-menu-group"><button class="mobile-menu-category" type="button" data-menu-group-toggle aria-expanded="false"><span>IMPORTANT UTILITIES</span><i>›</i></button><div class="mobile-menu-children" hidden>
   <button class="mobile-menu-row" data-menu-tab="backup"><span>▣</span><b>Backup</b><i>›</i></button>
   <div class="mobile-menu-row mobile-menu-language"><span>◎</span><b>Language</b><select id="mobileLanguageSelect"><option value="hi">हिंदी</option><option value="en">English</option></select></div>
   <button class="mobile-menu-row" id="mobileLogoutButton"><span>⇥</span><b>Logout</b><i>›</i></button>
- </div>
+ </div></div>
 </section>
 <div class="mobile-bottom-nav no-print" id="mobileBottomNav"><button type="button" data-mobile-tab="dashboard"><span class="mobile-nav-icon">⌂</span><span>HOME</span></button><button type="button" data-mobile-tab="dashboard"><span class="mobile-nav-icon">▥</span><span>DASHBOARD</span></button><button type="button" data-mobile-tab="master" aria-label="Add Items"><span class="mobile-nav-icon">＋</span><span>ADD ITEMS</span></button><button type="button" id="mobileMenuButton"><span class="mobile-nav-icon">☰</span><span>MENU</span></button></div>
 <main>
@@ -1023,6 +1013,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
  const menuButton=document.getElementById("mobileMenuButton");
  if(!drawer||!menuButton)return;
  const close=()=>{drawer.classList.remove("erp-drawer-open");document.body.classList.remove("erp-drawer-visible");};
+ drawer.querySelectorAll("[data-menu-group-toggle]").forEach(b=>b.addEventListener("click",()=>{const panel=b.parentElement.querySelector(".mobile-menu-children");if(!panel)return;const open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(open));panel.hidden=!open;}));
  menuButton.onclick=()=>{
    const opening=!drawer.classList.contains("erp-drawer-open");
    close();
