@@ -771,4 +771,118 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA setup:", err)));
 }
 </script>
+
+<style id="marg-erp-mobile-layout">
+/* Phone layout: ERP-style header, compact workspace and slide-out module navigation. */
+@media (max-width:700px) {
+  body { background:#f1f2f5 !important; padding-bottom:72px !important; }
+  #app > header {
+    min-height:64px !important; height:64px !important;
+    padding:7px 14px !important;
+    background:linear-gradient(105deg,#541525,#762438 68%,#94703b) !important;
+    color:#fff !important; border-bottom:3px solid #c79a43;
+    box-shadow:0 2px 10px #24101820 !important;
+  }
+  #app > header .topline { align-items:center !important; }
+  #app > header .mobile-brand { gap:10px !important; }
+  #app > header .header-brand-logo {
+    width:45px !important; height:44px !important; padding:3px !important;
+    object-fit:contain !important; background:#fff !important;
+    border:1px solid #ead7a7 !important; border-radius:6px !important;
+  }
+  #app > header .mobile-brand-title {
+    color:#fff !important; font-size:18px !important; font-weight:800 !important;
+    letter-spacing:.7px !important;
+  }
+  #app > nav { height:0 !important; padding:0 !important; }
+  #app > main {
+    padding:13px 12px 20px !important; max-width:none !important;
+    background:#f1f2f5 !important;
+  }
+  #app > main .dash-hero {
+    background:#fff !important; color:#343846 !important;
+    border:1px solid #e1e3e8 !important; border-left:4px solid #641b2b !important;
+    border-radius:10px !important; padding:15px !important;
+    box-shadow:0 2px 8px #202a380b !important;
+  }
+  #app > main .dash-hero h2 { color:#641b2b !important; font-size:18px !important; }
+  #app > main .dash-hero p { color:#707582 !important; }
+  #app > main .stat-grid { gap:9px !important; }
+  #app > main .stat-card,
+  #app > main .card {
+    background:#fff !important; border:1px solid #e0e2e7 !important;
+    border-radius:10px !important; box-shadow:0 2px 8px #202a3809 !important;
+  }
+  #app > main .stat-card { padding:13px !important; }
+  #app > main .stat-card .stat-label { color:#666c78 !important; font-size:11px !important; }
+  #app > main .stat-card .stat-value { color:#641b2b !important; font-size:23px !important; }
+  #app > main h2, #app > main h3 { color:#641b2b !important; }
+  #app > main input, #app > main select {
+    border-radius:7px !important; border-color:#d7d9df !important;
+  }
+  #app > main button { border-radius:7px !important; }
+  #app > main button.save, #app > main button.active {
+    background:linear-gradient(105deg,#641b2b,#842b3d) !important;
+    border-color:#641b2b !important; color:#fff !important;
+  }
+  /* Keep existing bottom shortcuts, but style them as a restrained ERP toolbar. */
+  #mobileBottomNav {
+    height:66px !important; background:#fff !important;
+    border-top:1px solid #dedfe4 !important; box-shadow:0 -2px 10px #202a3810 !important;
+  }
+  #mobileBottomNav button { color:#565b68 !important; }
+  #mobileBottomNav button.active { color:#641b2b !important; }
+  #mobileBottomNav .mobile-nav-icon { font-size:23px !important; }
+  /* The existing menu screen becomes a left-side drawer; all existing menu actions remain. */
+  #menuPage.erp-drawer-open {
+    display:block !important; position:fixed !important;
+    z-index:1000 !important; top:64px !important; left:0 !important; bottom:66px !important;
+    width:min(292px,84vw) !important; max-height:none !important;
+    overflow-y:auto !important; padding:12px !important;
+    background:#f7f7f9 !important; box-shadow:12px 0 28px #15192335 !important;
+    border-right:1px solid #dedfe5 !important;
+  }
+  body.erp-drawer-visible::before {
+    content:""; position:fixed; z-index:999; inset:64px 0 66px;
+    background:#17192366;
+  }
+  #menuPage.erp-drawer-open .mobile-menu-group {
+    border:1px solid #e0e2e7 !important; border-radius:9px !important;
+    padding:10px 12px !important; margin-bottom:10px !important;
+    box-shadow:none !important;
+  }
+  #menuPage.erp-drawer-open .mobile-menu-group h2 {
+    color:#641b2b !important; font-size:13px !important;
+    text-transform:uppercase; letter-spacing:.5px;
+  }
+  #menuPage.erp-drawer-open .mobile-menu-row {
+    min-height:48px !important; color:#414653 !important;
+    border-bottom:1px solid #ececf0 !important; font-size:14px !important;
+  }
+  #menuPage.erp-drawer-open .mobile-menu-row>i { color:#641b2b !important; }
+}
+</style>
+<script id="marg-erp-mobile-drawer">
+(()=>{
+ const drawer=document.getElementById("menuPage");
+ const menuButton=document.getElementById("mobileMenuButton");
+ if(!drawer||!menuButton)return;
+ const close=()=>{drawer.classList.remove("erp-drawer-open");document.body.classList.remove("erp-drawer-visible");};
+ menuButton.onclick=()=>{
+   const opening=!drawer.classList.contains("erp-drawer-open");
+   close();
+   if(opening){drawer.classList.add("erp-drawer-open");document.body.classList.add("erp-drawer-visible");}
+ };
+ drawer.querySelectorAll("button[data-menu-tab]").forEach(b=>b.addEventListener("click",close));
+ const lang=document.getElementById("mobileLanguageSelect");
+ if(lang)lang.addEventListener("change",close);
+ const logout=document.getElementById("mobileLogoutButton");
+ if(logout)logout.addEventListener("click",close);
+ document.addEventListener("click",e=>{
+   if(!document.body.classList.contains("erp-drawer-visible"))return;
+   if(e.target===document.body)close();
+ });
+})();
+</script>
+
 </body></html>
