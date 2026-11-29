@@ -460,9 +460,22 @@ async function restoreP(i){
   const p=products[i];if(!p)return;
   try{await changeProducts(list=>{const x=list.find(q=>normText(q.name)===normText(p.name)&&normText(q.size)===normText(p.size));if(x)x.archived=false;return list;});alert("Product फिर से चालू हो गया।")}catch(e){showError(e)}
 }
+let editingProductKey=null;
 function editP(i){
-  let p=products[i];if(!p)return;let name=prompt("Product Name बदलें:",p.name);if(name===null)return;name=name.trim();if(!name)return alert("Product Name खाली नहीं हो सकता");let size=prompt("Size / Weight बदलें:",p.size);if(size===null)return;size=size.trim().toUpperCase();if(!size)return alert("Size खाली नहीं हो सकता");let perText=prompt("एक Carton में Box:",String(p.per));if(perText===null)return;let per=Number(perText);if(!Number.isInteger(per)||per<1)return alert("Box per Carton सही भरें");let minText=prompt("Minimum Stock (कुल Carton):",String(Number(p.minStock)||0));if(minText===null)return;let minStock=Number(minText);if(!Number.isInteger(minStock)||minStock<0)return alert("Minimum Stock 0 या उससे अधिक पूर्ण संख्या होनी चाहिए");let maxText=prompt("Maximum Stock (कुल Carton):",String(Number(p.maxStock)||0));if(maxText===null)return;let maxStock=Number(maxText);if(!Number.isInteger(maxStock)||maxStock<0||(maxStock>0&&maxStock<minStock))return alert("Maximum Stock, Minimum Stock से कम नहीं होना चाहिए");if(!confirm("Product Details बदलें? पुराने Stock और History रिकॉर्ड अपनी पुरानी जानकारी के साथ सुरक्षित रहेंगे।"))return;
-  changeProducts((list,setIssue)=>{const duplicate=list.some(x=>!(normText(x.name)===normText(p.name)&&normText(x.size)===normText(p.size))&&normText(x.name)===normText(name)&&normText(x.size)===normText(size));if(duplicate){setIssue("यह Product और Size पहले से मौजूद है।");return list;}const x=list.find(q=>normText(q.name)===normText(p.name)&&normText(q.size)===normText(p.size));if(x)Object.assign(x,{name,size,per,minStock,maxStock});return list;}).then(()=>alert("Product Details अपडेट हो गईं। पुराने History रिकॉर्ड सुरक्षित हैं।")).catch(showError);
+  const p=products[i];if(!p)return;
+  editingProductKey={name:p.name,size:p.size};
+  $("pcode").value=p.code||makeProductCode(p);
+  $("pn").value=p.name;$("ps").value=p.size;$("pp").value=p.per;
+  $("pmin").value=Number(p.minStock)||0;$("pmax").value=Number(p.maxStock)||0;
+  pendingItemPhoto=p.photo||"";
+  if(pendingItemPhoto){$("itemPhotoPreview").src=pendingItemPhoto;$("itemPhotoPreview").classList.remove("hidden");}
+  else{$("itemPhotoPreview").removeAttribute("src");$("itemPhotoPreview").classList.add("hidden");}
+  $("itemPhoto").value="";$("itemPhotoCamera").value="";
+  $("add").textContent="Update Product / Size";
+  activateTab("master");
+  $("mainMenu").open=false;
+  document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.dataset.mobileTab==="master"));
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 function deleteP(i){
   let p=products[i];if(!p)return;if(!confirm("क्या "+p.name+" — "+p.size+" को Product Master से हमेशा के लिए हटाना है? पुराने Stock / History रिकॉर्ड सुरक्षित रहेंगे, लेकिन यह Product नई Entry में नहीं दिखेगा।"))return;
@@ -537,17 +550,25 @@ $("add").onclick=async()=>{
   let name=$("pn").value.trim(),size=$("ps").value.trim().toUpperCase(),per=Number($("pp").value),minStock=Number($("pmin").value||0),maxStock=Number($("pmax").value||0),code=$("pcode").value.trim().toUpperCase();
   if(!name||!size||!Number.isInteger(per)||per<1)return alert("Product, Size और Box per Carton भरें");
   if(!Number.isInteger(minStock)||minStock<0||!Number.isInteger(maxStock)||maxStock<0||(maxStock>0&&maxStock<minStock))return alert("Minimum / Maximum Stock सही भरें। Maximum, Minimum से कम नहीं होना चाहिए।");
-  const finalCode=code||makeProductCode({name,size});if(products.some(p=>String(p.code||makeProductCode(p)).toUpperCase()===finalCode))return alert("यह Product Code पहले से मौजूद है। दूसरा Code लिखें।");const newProduct={code:finalCode,name,size,per,minStock,maxStock,...(pendingItemPhoto?{photo:pendingItemPhoto}:{})};
+  const editing=editingProductKey;
+  const finalCode=code||makeProductCode({name,size});
+  if(products.some(p=>!(editing&&normText(p.name)===normText(editing.name)&&normText(p.size)===normText(editing.size))&&String(p.code||makeProductCode(p)).toUpperCase()===finalCode))return alert("यह Product Code पहले से मौजूद है। दूसरा Code लिखें।");
   const addButton=$("add");addButton.disabled=true;
   try{
     await changeProducts((list,setIssue)=>{
-      if(list.some(p=>normText(p.name)===normText(name)&&normText(p.size)===normText(size))){setIssue("यह Product Size Firebase में पहले से मौजूद है।");return list;}
-      list.unshift(newProduct);return list;
+      const old=editing?list.find(p=>normText(p.name)===normText(editing.name)&&normText(p.size)===normText(editing.size)):null;
+      if(editing&&!old){setIssue("यह Item अब Product Master में नहीं मिला।");return list;}
+      if(list.some(p=>p!==old&&normText(p.name)===normText(name)&&normText(p.size)===normText(size))){setIssue("यह Product Size पहले से मौजूद है।");return list;}
+      const updated={...(old||{}),code:finalCode,name,size,per,minStock,maxStock};
+      if(pendingItemPhoto)updated.photo=pendingItemPhoto;
+      else if(!old)delete updated.photo;
+      if(old)Object.assign(old,updated);else list.unshift(updated);
+      return list;
     });
     $("pcode").value=$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
-    $("itemPhoto").value="";$("itemPhotoCamera").value="";pendingItemPhoto="";$("itemPhotoPreview").src="";$("itemPhotoPreview").classList.add("hidden");
-     showToast("Item Saved","Product / Size has been saved successfully.");
-
+    $("itemPhoto").value="";$("itemPhotoCamera").value="";pendingItemPhoto="";$("itemPhotoPreview").removeAttribute("src");$("itemPhotoPreview").classList.add("hidden");
+    editingProductKey=null;$("add").textContent="Product / Size Save";
+    showToast(editing?"Item Updated":"Item Saved",editing?"Product details और photo अपडेट हो गए।":"Product / Size has been saved successfully.");
   }catch(err){showError(err)}
   finally{addButton.disabled=false}
 };
