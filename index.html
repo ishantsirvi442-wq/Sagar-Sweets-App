@@ -946,6 +946,44 @@ Object.assign(hi,{
 'From Date':'तारीख से',
 'To Date':'तारीख तक'
 });
+// English-mode cleanup for every dashboard label and mixed-language UI phrase.
+Object.assign(en,{
+'Stock और Factory Orders का लाइव सारांश':'Live Stock and Factory Orders Summary',
+'कुल Carton':'Total Cartons',
+'कुल Carton प्राप्त':'Total Cartons Received',
+'कुल Carton IN':'Total Cartons IN',
+'कुल Carton भेजे':'Total Cartons Sent',
+'कुल Carton भेजे गए':'Total Cartons Sent',
+'फैक्टरी से बाकी':'Pending with Factory',
+'पूरे हुए ऑर्डर':'Completed Orders',
+'आज बनाए गए':'Created Today',
+'आज के ऑर्डर':'Today\'s Orders',
+'कुल प्रविष्टियाँ':'Total Entries',
+'सक्रिय उत्पाद':'Active Products',
+'कुल बचा स्टॉक':'Closing Stock',
+'आज प्राप्त स्टॉक':'Today Stock In',
+'आज भेजा स्टॉक':'Today Stock Out',
+'लंबित ऑर्डर':'Pending Orders',
+'सभी विकल्प':'All Options',
+'सभी Product':'All Products',
+'सभी Branch':'All Branches',
+'कृपया Admin से दोबारा Login करें।':'Please log in again as Admin.',
+'Login session नहीं है।':'Login session is unavailable.',
+'स्टॉक देखने के लिए Search दबाएँ।':'Press Search to view Stock.',
+'ब्रांच रिपोर्ट देखने के लिए Filter चुनकर Search दबाएँ।':'Choose a filter and press Search to view the Branch Report.',
+'ब्रांच के हिसाब से भेजा गया माल देखने के लिए Search दबाएँ।':'Press Search to view goods sent branch-wise.',
+'कोई Product नहीं मिला':'No Products Found',
+'कृपया फोटो फाइल चुनें।':'Please choose an image file.',
+'पहले Product Master में Product जोड़ें':'Add a Product in Items Master first.',
+'Carton और Loose Box Qty सही भरें':'Enter valid Carton and Loose Box quantities.',
+'पहले Tab चुनकर Search करें।':'Select a tab and press Search first.',
+'पहले Select से Items चुनें या All Items दबाएँ।':'Select items or press All Items first.',
+'Order देखने के लिए तारीख चुनकर Search दबाएँ।':'Select a date and press Search to view Orders.',
+'Factory में बचा हुआ Stock':'Stock Remaining at Factory',
+'ब्रांच को भेजा गया माल':'Goods Sent to Branches',
+'तारीख से':'From Date',
+'तारीख तक':'To Date'
+});
 if(localStorage.getItem('sagarEnglishDefaultV1')!=='1'){localStorage.setItem('sagarLang','en');localStorage.setItem('sagarEnglishDefaultV1','1');}
 let lang=localStorage.getItem('sagarLang')||'en';
 const select=document.getElementById('languageSelect');
