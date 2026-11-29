@@ -854,7 +854,8 @@ Object.assign(en,{
 });
 Object.assign(hi,{'LOW STOCK ITEMS':'कम स्टॉक वाले आइटम','Items below minimum level':'Minimum से कम स्टॉक'});
 Object.assign(en,{'कम स्टॉक वाले आइटम':'LOW STOCK ITEMS','Minimum से कम स्टॉक':'Items below minimum level'});
-let lang=localStorage.getItem('sagarLang')||'hi';
+if(localStorage.getItem('sagarEnglishDefaultV1')!=='1'){localStorage.setItem('sagarLang','en');localStorage.setItem('sagarEnglishDefaultV1','1');}
+let lang=localStorage.getItem('sagarLang')||'en';
 const select=document.getElementById('languageSelect');
 const originalText=new WeakMap();
 const originalAttrs=new WeakMap();
