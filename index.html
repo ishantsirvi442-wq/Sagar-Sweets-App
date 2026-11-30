@@ -355,6 +355,7 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 </main></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyDn2pJxlk6AIBsdgMFls_5Ct2z_eIWP3qA",authDomain:"sagar-sweets-inventory.firebaseapp.com",databaseURL:"https://sagar-sweets-inventory-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"sagar-sweets-inventory",storageBucket:"sagar-sweets-inventory.firebasestorage.app",messagingSenderId:"954359194903",appId:"1:954359194903:web:833bbb4441a5aecf19c352",measurementId:"G-LD5RCYSLLK"};
 firebase.initializeApp(firebaseConfig);
@@ -602,15 +603,32 @@ $("searchItems").onclick=runItemSearch;
 $("itemSearchText").addEventListener("keydown",e=>{if(e.key==="Enter")runItemSearch()});
 function itemRows(){return itemResults.map(p=>({"Item":p.name,"Size":p.size,"Box per Carton":p.per,"Minimum Stock (Carton)":Number(p.minStock)||0,"Maximum Stock (Carton)":Number(p.maxStock)||0,"Current Stock (Carton)":Number(stockCartons(p).toFixed(2)),"Stock Status":p.archived?"Archived":stockLevelLabel(p)}));}
 $("excelItems").onclick=()=>{if(!itemSearchDone||!itemResults.length)return alert("पहले Tab चुनकर Search करें।");if(typeof XLSX==="undefined")return alert("Excel Export library load नहीं हुई। Internet चालू करके फिर कोशिश करें।");let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(itemRows()),"Item List");XLSX.writeFile(wb,"Sagar_Sweets_Item_List_"+today+".xlsx")};
-function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
- const section=$(sectionId),card=section&&section.querySelector('.card');if(!card)return alert('PDF रिपोर्ट तैयार नहीं हो सकी।');
- const brand=document.createElement('div');brand.className='print-brand';
- brand.innerHTML=`<div class="brand-name">🍬 SAGAR SWEETS PVT. LTD.</div><div class="brand-sub">BUSINESS INVENTORY MANAGEMENT</div><div class="report-name">${esc(reportTitle)}</div><div class="report-meta">${esc(metaText||'')} &nbsp; | &nbsp; Generated: ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}</div>`;
- const footer=document.createElement('div');footer.className='print-footer';footer.innerHTML='<span>Sagar Sweets Pvt. Ltd. • Stock Management</span><span>Authorized Signature: __________________</span>';
- card.insertBefore(brand,card.firstChild);card.appendChild(footer);
- const oldTitle=document.title;document.title='Sagar_Sweets_'+reportTitle.replace(/[^a-z0-9]+/gi,'_');document.body.classList.add(bodyClass);
- let cleaned=false;const done=()=>{if(cleaned)return;cleaned=true;document.body.classList.remove(bodyClass);brand.remove();footer.remove();document.title=oldTitle;window.removeEventListener('afterprint',done)};
- window.addEventListener('afterprint',done);window.print();setTimeout(done,12000);
+async function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
+ const section=$(sectionId),card=section&&section.querySelector('.card');
+ if(!card)return alert('PDF रिपोर्ट तैयार नहीं हो सकी।');
+ if(typeof html2pdf==='undefined')return alert('PDF बनाने वाली लाइब्रेरी लोड नहीं हुई। Internet चालू करके ऐप दोबारा खोलें।');
+ const source=card.cloneNode(true);
+ source.querySelectorAll('.no-print,button,input,select,textarea').forEach(el=>el.remove());
+ const heading=document.createElement('div');
+ heading.style.cssText='text-align:center;border-bottom:2px solid #641b2b;padding:0 0 12px;margin:0 0 16px;font-family:Arial,sans-serif;color:#29242a';
+ heading.innerHTML='<div style="font-size:22px;font-weight:800;color:#641b2b">SAGAR SWEETS PVT. LTD.</div><div style="font-size:11px;color:#786b6d;margin:4px 0 8px">BUSINESS INVENTORY MANAGEMENT</div><div style="font-size:16px;font-weight:800">'+esc(reportTitle)+'</div><div style="font-size:10px;color:#665c60;margin-top:5px">'+esc(metaText||'')+' | Generated: '+new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'</div>';
+ source.insertBefore(heading,source.firstChild);
+ source.querySelectorAll('h2,h3').forEach(el=>el.remove());
+ source.style.cssText='width:770px;max-width:none;background:#fff;color:#24212a;padding:22px;font-family:Arial,sans-serif;font-size:12px;box-sizing:border-box';
+ source.querySelectorAll('table').forEach(t=>{t.style.cssText='width:100%;min-width:0;border-collapse:collapse;table-layout:auto';});
+ source.querySelectorAll('th').forEach(el=>el.style.cssText='background:#641b2b;color:#fff;padding:8px 6px;border:1px solid #641b2b;font-size:10px;text-align:left');
+ source.querySelectorAll('td').forEach(el=>el.style.cssText='padding:7px 6px;border:1px solid #ded5d6;font-size:10px;color:#29242a;vertical-align:middle');
+ source.querySelectorAll('img').forEach(el=>{el.style.maxWidth='42px';el.style.maxHeight='42px';});
+ const footer=document.createElement('div');footer.textContent='Sagar Sweets Pvt. Ltd. • Stock Management     Authorized Signature: __________________';
+ footer.style.cssText='border-top:1px solid #d8c9cb;margin-top:18px;padding-top:8px;color:#71666a;font-size:10px;display:flex;justify-content:space-between';
+ source.appendChild(footer);
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1';
+ host.appendChild(source);document.body.appendChild(host);
+ const filename='Sagar_Sweets_'+reportTitle.replace(/[^a-z0-9]+/gi,'_')+'_'+today+'.pdf';
+ try{
+  await html2pdf().set({margin:[10,10,12,10],filename,image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(source).save();
+ }catch(err){console.error('PDF generation failed:',err);alert('PDF नहीं बन पाई: '+(err&&err.message?err.message:'कृपया Internet जाँचकर दोबारा कोशिश करें।'));}
+ finally{host.remove();}
 }
 $("pdfItems").onclick=()=>{if(!itemSearchDone||!itemResults.length)return alert("पहले Tab चुनकर Search करें।");runProfessionalPDF("itemList","print-items","ITEM LIST",itemMode.toUpperCase()+" • Total Items: "+itemResults.length)};
 
