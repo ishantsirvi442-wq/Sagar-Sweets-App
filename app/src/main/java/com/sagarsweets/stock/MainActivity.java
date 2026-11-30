@@ -68,8 +68,19 @@ public class MainActivity extends Activity {
                 if (stream == null) throw new Exception("PDF save nahi hui");
                 stream.write(bytes);
                 stream.close();
-                runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
-                    "PDF Downloads folder mein save ho gayi", android.widget.Toast.LENGTH_LONG).show());
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("application/pdf");
+                share.putExtra(Intent.EXTRA_STREAM, uri);
+                share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> {
+                    try {
+                        share.setPackage("com.whatsapp");
+                        startActivity(share);
+                    } catch (ActivityNotFoundException noWhatsApp) {
+                        share.setPackage(null);
+                        startActivity(Intent.createChooser(share, "PDF WhatsApp par Share karein"));
+                    }
+                });
             } catch (Exception e) {
                 runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
                     "PDF save nahi hui: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show());
