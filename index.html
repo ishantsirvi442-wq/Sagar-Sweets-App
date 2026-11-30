@@ -563,7 +563,8 @@ $("bulkProductUpload").onclick=async()=>{
 $("add").onclick=async()=>{
   let name=$("pn").value.trim(),size=$("ps").value.trim().toUpperCase(),per=Number($("pp").value),minRaw=$("pmin").value.trim(),maxRaw=$("pmax").value.trim(),minStock=Number(minRaw),maxStock=Number(maxRaw),code=$("pcode").value.trim().toUpperCase();
   if(!name||!size||!Number.isInteger(per)||per<1)return alert("Product, Size और Box per Carton भरें");
-  if(minRaw===""||maxRaw==="")return alert("कृपया Minimum और Maximum Stock दोनों भरें।");\n   if(!Number.isInteger(minStock)||minStock<0||!Number.isInteger(maxStock)||maxStock<0||maxStock<minStock)return alert("Minimum / Maximum Stock सही भरें। Maximum, Minimum से कम नहीं होना चाहिए।");
+  if(minRaw===""||maxRaw==="")return alert("कृपया Minimum और Maximum Stock दोनों भरें।");
+   if(!Number.isInteger(minStock)||minStock<0||!Number.isInteger(maxStock)||maxStock<0||maxStock<minStock)return alert("Minimum / Maximum Stock सही भरें। Maximum, Minimum से कम नहीं होना चाहिए।");
   const editing=editingProductKey;
   const finalCode=code||nextProductCode();
   if(products.some(p=>!(editing&&normText(p.name)===normText(editing.name)&&normText(p.size)===normText(editing.size))&&String(p.code||makeProductCode(p)).toUpperCase()===finalCode))return alert("यह Product Code पहले से मौजूद है। दूसरा Code लिखें।");
@@ -582,6 +583,7 @@ $("add").onclick=async()=>{
     $("pcode").value=nextProductCode();$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
     $("itemPhoto").value="";$("itemPhotoCamera").value="";pendingItemPhoto="";$("itemPhotoPreview").removeAttribute("src");$("itemPhotoPreview").classList.add("hidden");
     editingProductKey=null;$("add").textContent="Product / Size Save";
+     if(editing){renderItemList(products.map((p,i)=>({...p,_i:i})));activateTab("itemList");}
     showToast(editing?"Item Updated":"Item Saved",editing?"Product details और photo अपडेट हो गए।":"Product / Size has been saved successfully.");
   }catch(err){showError(err)}
   finally{addButton.disabled=false}
