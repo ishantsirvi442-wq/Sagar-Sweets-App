@@ -24,6 +24,7 @@ import android.view.Window;
 import android.graphics.Color;
 
 public class MainActivity extends Activity {
+    // Rebuild APK with latest web app login fix.
     public class PdfBridge {
         @JavascriptInterface
         public void saveExcel(String base64, String fileName, boolean shareAfterSave) {
