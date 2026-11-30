@@ -5,6 +5,11 @@ import android.app.DownloadManager;
 import android.content.Context;
 import android.os.Environment;
 import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
+import android.util.Base64;
+import android.content.ContentValues;
+import android.provider.MediaStore;
+import java.io.OutputStream;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -19,6 +24,29 @@ import android.view.Window;
 import android.graphics.Color;
 
 public class MainActivity extends Activity {
+    public class PdfBridge {
+        @JavascriptInterface
+        public void savePdf(String base64, String fileName) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) throw new Exception("PDF file create nahi hui");
+                OutputStream stream = getContentResolver().openOutputStream(uri);
+                if (stream == null) throw new Exception("PDF save nahi hui");
+                stream.write(bytes);
+                stream.close();
+                runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
+                    "PDF Downloads folder mein save ho gayi", android.widget.Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
+                    "PDF save nahi hui: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show());
+            }
+        }
+    }
     private static final int FILE_CHOOSER_REQUEST = 7314;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -36,6 +64,7 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(Color.rgb(247, 244, 239));
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
+        webView.addJavascriptInterface(new PdfBridge(), "AndroidPdf");
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
