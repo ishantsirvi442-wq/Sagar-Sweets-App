@@ -640,7 +640,16 @@ async function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
    if(!base64)throw new Error('PDF data खाली है');
    window.AndroidPdf.savePdf(base64,filename);
   }else{
-   await pdfWorker.save();
+   const blob=await pdfWorker.outputPdf('blob');
+   const pdfFile=new File([blob],filename,{type:'application/pdf'});
+   if(navigator.canShare&&navigator.share&&navigator.canShare({files:[pdfFile]})){
+    await navigator.share({files:[pdfFile],title:reportTitle,text:'Sagar Sweets PDF Report'});
+   }else{
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    alert('PDF डाउनलोड हो गई। अब इसे WhatsApp पर Share कर सकते हैं।');
+   }
   }
  }catch(err){console.error('PDF generation failed:',err);alert('PDF नहीं बन पाई: '+(err&&err.message?err.message:'कृपया Internet जाँचकर दोबारा कोशिश करें।'));}
  finally{host.remove();}
