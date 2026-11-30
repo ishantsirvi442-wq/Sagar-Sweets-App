@@ -1,6 +1,10 @@
 package com.sagarsweets.stock;
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.Context;
+import android.os.Environment;
+import android.webkit.DownloadListener;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -63,6 +67,28 @@ public class MainActivity extends Activity {
                     filePathCallback = null;
                     callback.onReceiveValue(null);
                     return false;
+                }
+            }
+        });
+        webView.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(String url, String userAgent,
+                    String contentDisposition, String mimeType, long contentLength) {
+                try {
+                    DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                    String cookies = CookieManager.getInstance().getCookie(url);
+                    if (cookies != null) request.addRequestHeader("Cookie", cookies);
+                    if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
+                    request.setMimeType(mimeType != null ? mimeType : "application/pdf");
+                    String fileName = android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType);
+                    request.setTitle(fileName);
+                    request.setDescription("Sagar Sweets report downloading");
+                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+                    DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                    if (manager != null) manager.enqueue(request);
+                } catch (Exception exception) {
+                    android.widget.Toast.makeText(MainActivity.this, "PDF download start nahi ho saka", android.widget.Toast.LENGTH_LONG).show();
                 }
             }
         });
