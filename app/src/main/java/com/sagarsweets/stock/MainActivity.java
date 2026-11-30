@@ -26,6 +26,35 @@ import android.graphics.Color;
 public class MainActivity extends Activity {
     public class PdfBridge {
         @JavascriptInterface
+        public void saveExcel(String base64, String fileName, boolean shareAfterSave) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Downloads.MIME_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) throw new Exception("Excel file create nahi hui");
+                OutputStream stream = getContentResolver().openOutputStream(uri);
+                if (stream == null) throw new Exception("Excel save nahi hui");
+                stream.write(bytes);
+                stream.close();
+                if (shareAfterSave) {
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                    share.putExtra(Intent.EXTRA_STREAM, uri);
+                    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    runOnUiThread(() -> startActivity(Intent.createChooser(share, "Share Sagar Sweets Excel")));
+                } else {
+                    runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
+                        "Excel Downloads folder mein save ho gayi", android.widget.Toast.LENGTH_LONG).show());
+                }
+            } catch (Exception e) {
+                runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
+                    "Excel save/share nahi hui: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show());
+            }
+        }
+        @JavascriptInterface
         public void savePdf(String base64, String fileName) {
             try {
                 byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
