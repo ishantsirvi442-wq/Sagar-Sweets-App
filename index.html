@@ -734,9 +734,11 @@ $("searchBranchReport").onclick=()=>{branchSearchDone=true;renderBranchReport();
 ["branchWiseFilter","branchProductFilter","branchDateFrom","branchDateTo"].forEach(id=>$(id).onchange=()=>{branchSearchDone=false;$("branchRtable").innerHTML='<p class="note">Search दबाकर रिपोर्ट देखें।</p>';});
 // Remember the last open menu so a page refresh returns to the same screen.
 const LAST_TAB_KEY="sagarLastOpenTab";
+let desktopCurrentTab="dashboard",desktopPreviousTab="dashboard";
 function activateTab(tabId, shouldScroll=true){
   const target=document.getElementById(tabId);
   if(!target || !target.classList.contains("tab")) tabId="dashboard";
+  if(window.matchMedia("(min-width: 701px)").matches && tabId!=="menuPage" && tabId!==desktopCurrentTab){desktopPreviousTab=desktopCurrentTab;desktopCurrentTab=tabId;}
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id===tabId));
   document.querySelectorAll("nav button[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tabId));
   try{localStorage.setItem(LAST_TAB_KEY,tabId)}catch(e){}
@@ -752,7 +754,7 @@ function restoreLastOpenTab(){
   document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",activeButton?x.id===activeButton:x.dataset.mobileTab==="dashboard"));
 }
 // Add a consistent Back-to-Dashboard control to every menu screen.
-document.querySelectorAll("main .tab:not(#dashboard)").forEach(sec=>{if(sec.querySelector(".tab-back"))return;const back=document.createElement("button");back.type="button";back.className="tab-back no-print";back.textContent="← Back";back.onclick=()=>{if(window.matchMedia("(min-width: 701px)").matches){activateTab("dashboard");dashboard();}else{activateTab("menuPage");document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.id==="mobileMenuButton"));}window.scrollTo({top:0,behavior:"smooth"});};sec.insertBefore(back,sec.firstChild);});
+document.querySelectorAll("main .tab:not(#dashboard)").forEach(sec=>{if(sec.querySelector(".tab-back"))return;const back=document.createElement("button");back.type="button";back.className="tab-back no-print";back.textContent="← Back";back.onclick=()=>{if(window.matchMedia("(min-width: 701px)").matches){const target=document.getElementById(desktopPreviousTab);const backTarget=target&&target.classList.contains("tab")?desktopPreviousTab:"dashboard";activateTab(backTarget);if(backTarget==="dashboard")dashboard();}else{activateTab("menuPage");document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.id==="mobileMenuButton"));}window.scrollTo({top:0,behavior:"smooth"});};sec.insertBefore(back,sec.firstChild);});
 document.querySelectorAll("#mobileBottomNav button[data-mobile-tab]").forEach(b=>b.onclick=()=>{activateTab(b.dataset.mobileTab,false);if(b.dataset.mobileTab==="dashboard")dashboard();document.getElementById("mainMenu").open=false;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x===b));window.scrollTo({top:0,behavior:"smooth"});});
 const openMenuCategory=(name)=>{activateTab("menuPage",false);document.getElementById("mainMenu").open=false;document.querySelectorAll("#menuPage [data-menu-group-toggle]").forEach(b=>{const match=b.textContent.trim().toUpperCase()===name;const panel=b.parentElement.querySelector(".mobile-menu-children");b.setAttribute("aria-expanded",String(match));if(panel)panel.hidden=!match;});document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.id===(name==="STOCK"?"mobileStockButton":"mobileItemsButton")));window.scrollTo({top:0,behavior:"smooth"});};
 $("mobileStockButton").onclick=()=>openMenuCategory("STOCK");
