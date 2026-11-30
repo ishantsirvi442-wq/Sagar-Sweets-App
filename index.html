@@ -626,7 +626,15 @@ async function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
  host.appendChild(source);document.body.appendChild(host);
  const filename='Sagar_Sweets_'+reportTitle.replace(/[^a-z0-9]+/gi,'_')+'_'+today+'.pdf';
  try{
-  await html2pdf().set({margin:[10,10,12,10],filename,image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(source).save();
+  const pdfWorker=html2pdf().set({margin:[10,10,12,10],filename,image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(source);
+  if(window.AndroidPdf&&typeof window.AndroidPdf.savePdf==='function'){
+   const dataUri=await pdfWorker.outputPdf('datauristring');
+   const base64=dataUri.split(',')[1];
+   if(!base64)throw new Error('PDF data खाली है');
+   window.AndroidPdf.savePdf(base64,filename);
+  }else{
+   await pdfWorker.save();
+  }
  }catch(err){console.error('PDF generation failed:',err);alert('PDF नहीं बन पाई: '+(err&&err.message?err.message:'कृपया Internet जाँचकर दोबारा कोशिश करें।'));}
  finally{host.remove();}
 }
