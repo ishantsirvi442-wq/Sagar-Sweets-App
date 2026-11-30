@@ -472,7 +472,8 @@ async function restoreP(i){
   const p=products[i];if(!p)return;
   try{await changeProducts(list=>{const x=list.find(q=>normText(q.name)===normText(p.name)&&normText(q.size)===normText(p.size));if(x)x.archived=false;return list;});alert("Product फिर से चालू हो गया।")}catch(e){showError(e)}
 }
-let editingProductKey=null;\n$("pcode").addEventListener("focus",()=>{if(!editingProductKey&&!$("pcode").value.trim())$("pcode").value=nextProductCode();});
+let editingProductKey=null;
+$("pcode").addEventListener("focus",()=>{if(!editingProductKey&&!$("pcode").value.trim())$("pcode").value=nextProductCode();});
 function editP(i){
   const p=products[i];if(!p)return;
   editingProductKey={name:p.name,size:p.size};
@@ -596,7 +597,8 @@ $("ordCode").oninput=()=>{const q=$("ordCode").value.trim().toUpperCase(),list=$
 $("ordCode").onkeydown=e=>{if(e.key==="Enter"){const p=findProductByCode($("ordCode").value);if(p){e.preventDefault();$("ordProduct").value=p.name;updateOrderType();$("ordSize").value=p.size;$("ordCodeSuggestions").classList.remove("show");}}};
 ["iby","oby","ordBy"].forEach(id=>{const el=$(id),list=$(id+"Suggestions");if(!el||!list)return;el.oninput=()=>{const q=normText(el.value);list.innerHTML="";if(!q){list.classList.remove("show");return;}const entryList=Array.isArray(entries)?entries:Object.values(entries||{});const orderList=Array.isArray(orders)?orders:Object.values(orders||{});const saved=[...new Set([...entryList,...orderList].map(e=>String(e.by||"").trim()).filter(Boolean))];const matches=saved.filter(name=>normText(name).includes(q)).slice(0,20);matches.forEach(name=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>{el.value=name;list.classList.remove("show");};list.appendChild(b);});if(matches.length)list.classList.add("show");else list.classList.remove("show");};el.onfocus=()=>{if(el.value.trim())el.oninput();};document.addEventListener("click",e=>{if(!el.contains(e.target)&&!list.contains(e.target))list.classList.remove("show");});});["is","os"].forEach(id=>$(id).onchange=()=>renderEntryItemPreview(id[0]));
 async function entry(t){
-  let salesman=$(t+"by").value.trim();\n  if(!salesman){alert("कृपया Salesman का नाम जरूर भरें।");$(t+"by").focus();return;}\n  let p=products.find(p=>p.name===$(t+"p").value&&p.size===$(t+"s").value),c=Number($(t+"c").value||0),l=Number($(t+"l").value||0);
+  let salesman=$(t+"by").value.trim();
+  if(!salesman){alert("कृपया Salesman का नाम जरूर भरें।");$(t+"by").focus();return;}\n  let p=products.find(p=>p.name===$(t+"p").value&&p.size===$(t+"s").value),c=Number($(t+"c").value||0),l=Number($(t+"l").value||0);
   if(!p)return alert("पहले Product Master में Product जोड़ें");
   if(!Number.isInteger(c)||!Number.isInteger(l)||c<0||l<0||(!c&&!l))return alert("Carton और Loose Box Qty सही भरें");
   let total=c*p.per+l;
