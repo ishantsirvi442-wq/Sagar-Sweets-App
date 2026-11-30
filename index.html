@@ -380,6 +380,13 @@ function normalizeProducts(value){
 }
 function normText(value){return String(value??"").trim().replace(/\s+/g," ").toLowerCase()}
 function makeProductCode(p){if(p.code)return String(p.code).trim().toUpperCase();const s=normText(p.name)+"|"+normText(p.size);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return "SS"+(h>>>0).toString(36).toUpperCase().padStart(7,"0").slice(-7)}
+function nextProductCode(){
+ const used=products.map(p=>String(p.code||"").trim().toUpperCase()).filter(Boolean);
+ const numeric=used.filter(code=>/^\\d+$/.test(code)).map(Number).filter(Number.isSafeInteger);
+ let candidate=numeric.length?Math.max(...numeric)+1:1001;
+ while(used.includes(String(candidate))||used.includes("SS"+candidate))candidate++;
+ return numeric.length?String(candidate).padStart(Math.max(4,...used.filter(x=>/^\\d+$/.test(x)).map(x=>x.length)),"0"):"SS"+candidate;
+}
 function findProductByCode(code){const q=String(code||"").trim().toUpperCase();return q?products.find(p=>!p.archived&&makeProductCode(p)===q):null}
 function chooseCodeProduct(type,code){const p=findProductByCode(code);if(!p)return false;$(type+"p").value=p.name;updateType(type);$(type+"s").value=p.size;renderEntryItemPreview(type);return true}
 async function changeProducts(mutator){
@@ -465,7 +472,7 @@ async function restoreP(i){
   const p=products[i];if(!p)return;
   try{await changeProducts(list=>{const x=list.find(q=>normText(q.name)===normText(p.name)&&normText(q.size)===normText(p.size));if(x)x.archived=false;return list;});alert("Product फिर से चालू हो गया।")}catch(e){showError(e)}
 }
-let editingProductKey=null;
+let editingProductKey=null;\n$("pcode").addEventListener("focus",()=>{if(!editingProductKey&&!$("pcode").value.trim())$("pcode").value=nextProductCode();});
 function editP(i){
   const p=products[i];if(!p)return;
   editingProductKey={name:p.name,size:p.size};
@@ -558,7 +565,7 @@ $("add").onclick=async()=>{
   if(!name||!size||!Number.isInteger(per)||per<1)return alert("Product, Size और Box per Carton भरें");
   if(!Number.isInteger(minStock)||minStock<0||!Number.isInteger(maxStock)||maxStock<0||(maxStock>0&&maxStock<minStock))return alert("Minimum / Maximum Stock सही भरें। Maximum, Minimum से कम नहीं होना चाहिए।");
   const editing=editingProductKey;
-  const finalCode=code||makeProductCode({name,size});
+  const finalCode=code||nextProductCode();
   if(products.some(p=>!(editing&&normText(p.name)===normText(editing.name)&&normText(p.size)===normText(editing.size))&&String(p.code||makeProductCode(p)).toUpperCase()===finalCode))return alert("यह Product Code पहले से मौजूद है। दूसरा Code लिखें।");
   const addButton=$("add");addButton.disabled=true;
   try{
@@ -572,7 +579,7 @@ $("add").onclick=async()=>{
       if(old)Object.assign(old,updated);else list.unshift(updated);
       return list;
     });
-    $("pcode").value=$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
+    $("pcode").value=nextProductCode();$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
     $("itemPhoto").value="";$("itemPhotoCamera").value="";pendingItemPhoto="";$("itemPhotoPreview").removeAttribute("src");$("itemPhotoPreview").classList.add("hidden");
     editingProductKey=null;$("add").textContent="Product / Size Save";
     showToast(editing?"Item Updated":"Item Saved",editing?"Product details और photo अपडेट हो गए।":"Product / Size has been saved successfully.");
