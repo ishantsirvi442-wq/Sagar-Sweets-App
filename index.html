@@ -358,6 +358,8 @@ table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:10px;bor
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
+window.addEventListener("error",function(e){var m=document.getElementById("loginMsg");if(m){m.style.color="#b42318";m.textContent="App Script Error: "+(e.message||"Unknown error")+" (line "+(e.lineno||"?")+")";}});
+window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("loginMsg");if(m){m.style.color="#b42318";m.textContent="App Promise Error: "+(e.reason&&e.reason.message||String(e.reason));}});
 const firebaseConfig={apiKey:"AIzaSyDn2pJxlk6AIBsdgMFls_5Ct2z_eIWP3qA",authDomain:"sagar-sweets-inventory.firebaseapp.com",databaseURL:"https://sagar-sweets-inventory-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"sagar-sweets-inventory",storageBucket:"sagar-sweets-inventory.firebasestorage.app",messagingSenderId:"954359194903",appId:"1:954359194903:web:833bbb4441a5aecf19c352",measurementId:"G-LD5RCYSLLK"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
