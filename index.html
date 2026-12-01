@@ -382,10 +382,10 @@ function normText(value){return String(value??"").trim().replace(/\s+/g," ").toL
 function makeProductCode(p){if(p.code)return String(p.code).trim().toUpperCase();const s=normText(p.name)+"|"+normText(p.size);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return "SS"+(h>>>0).toString(36).toUpperCase().padStart(7,"0").slice(-7)}
 function nextProductCode(){
  const used=products.map(p=>String(p.code||"").trim().toUpperCase()).filter(Boolean);
- const numeric=used.filter(code=>/^\\d+$/.test(code)).map(Number).filter(Number.isSafeInteger);
+ const numeric=used.filter(code=>/^\d+$/.test(code)).map(Number).filter(Number.isSafeInteger);
  let candidate=numeric.length?Math.max(...numeric)+1:1001;
  while(used.includes(String(candidate))||used.includes("SS"+candidate))candidate++;
- return numeric.length?String(candidate).padStart(Math.max(4,...used.filter(x=>/^\\d+$/.test(x)).map(x=>x.length)),"0"):"SS"+candidate;
+ return numeric.length?String(candidate).padStart(Math.max(4,...used.filter(x=>/^\d+$/.test(x)).map(x=>x.length)),"0"):"SS"+candidate;
 }
 function findProductByCode(code){const q=String(code||"").trim().toUpperCase();return q?products.find(p=>!p.archived&&makeProductCode(p)===q):null}
 function chooseCodeProduct(type,code){const p=findProductByCode(code);if(!p)return false;$(type+"p").value=p.name;updateType(type);$(type+"s").value=p.size;renderEntryItemPreview(type);return true}
