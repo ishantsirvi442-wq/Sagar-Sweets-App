@@ -1250,9 +1250,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
  const close=()=>{drawer.classList.remove("erp-drawer-open");document.body.classList.remove("erp-drawer-visible");};
  drawer.querySelectorAll("[data-menu-group-toggle]").forEach(b=>b.addEventListener("click",()=>{const panel=b.parentElement.querySelector(".mobile-menu-children");if(!panel)return;const open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(open));panel.hidden=!open;}));
  menuButton.onclick=()=>{
-   const opening=!drawer.classList.contains("erp-drawer-open");
-   close();
-   if(opening){drawer.classList.add("erp-drawer-open");document.body.classList.add("erp-drawer-visible");}
+   drawer.querySelectorAll(".mobile-menu-group").forEach(group=>{group.style.display="";const toggle=group.querySelector("[data-menu-group-toggle]");const panel=group.querySelector(".mobile-menu-children");if(toggle)toggle.setAttribute("aria-expanded","false");if(panel)panel.hidden=true;});
+   drawer.classList.add("erp-drawer-open");
+   document.body.classList.add("erp-drawer-visible");
+   document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x===menuButton));
  };
  drawer.querySelectorAll("button[data-menu-tab]").forEach(b=>b.addEventListener("click",close));
  const lang=document.getElementById("mobileLanguageSelect");
