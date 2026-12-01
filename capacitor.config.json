@@ -1,7 +1,7 @@
 {
   "appId": "com.sagarsweets.stock",
   "appName": "Sagar Sweets Stock",
-  "webDir": ".",
+  "webDir": "www",
   "server": {
     "androidScheme": "https"
   },
