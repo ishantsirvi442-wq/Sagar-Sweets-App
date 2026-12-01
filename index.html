@@ -384,10 +384,10 @@ function nextProductCode(){
  const used=products.map(p=>String(p.code||"").trim().toUpperCase()).filter(Boolean);
  const parsed=used.map(code=>code.match(/^(SS)?(\d+)$/)).filter(Boolean);
  const numeric=parsed.map(match=>Number(match[2])).filter(Number.isSafeInteger);
- const hasPlain=parsed.some(match=>!match[1]);
- const prefix=hasPlain?"":"SS";
- const width=Math.max(4,...parsed.map(match=>match[2].length));
- let candidate=numeric.length?Math.max(...numeric)+1:1001;
+ const hasSS=parsed.some(match=>!!match[1]);
+ const prefix=hasSS?"SS":"";
+ const width=hasSS?Math.max(3,...parsed.filter(match=>match[1]).map(match=>match[2].length)):Math.max(4,...parsed.map(match=>match[2].length));
+ let candidate=numeric.length?Math.max(...numeric)+1:(hasSS?1:1001);
  let code=prefix+String(candidate).padStart(width,"0");
  while(used.includes(code)||used.includes(String(candidate))||used.includes("SS"+candidate)){
    candidate++;
