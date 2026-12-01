@@ -382,10 +382,26 @@ function normText(value){return String(value??"").trim().replace(/\s+/g," ").toL
 function makeProductCode(p){if(p.code)return String(p.code).trim().toUpperCase();const s=normText(p.name)+"|"+normText(p.size);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return "SS"+(h>>>0).toString(36).toUpperCase().padStart(7,"0").slice(-7)}
 function nextProductCode(){
  const used=products.map(p=>String(p.code||"").trim().toUpperCase()).filter(Boolean);
- const numeric=used.filter(code=>/^\d+$/.test(code)).map(Number).filter(Number.isSafeInteger);
+ const parsed=used.map(code=>code.match(/^(SS)?(\d+)$/)).filter(Boolean);
+ const numeric=parsed.map(match=>Number(match[2])).filter(Number.isSafeInteger);
+ const hasPlain=parsed.some(match=>!match[1]);
+ const prefix=hasPlain?"":"SS";
+ const width=Math.max(4,...parsed.map(match=>match[2].length));
  let candidate=numeric.length?Math.max(...numeric)+1:1001;
- while(used.includes(String(candidate))||used.includes("SS"+candidate))candidate++;
- return numeric.length?String(candidate).padStart(Math.max(4,...used.filter(x=>/^\d+$/.test(x)).map(x=>x.length)),"0"):"SS"+candidate;
+ let code=prefix+String(candidate).padStart(width,"0");
+ while(used.includes(code)||used.includes(String(candidate))||used.includes("SS"+candidate)){
+   candidate++;
+   code=prefix+String(candidate).padStart(width,"0");
+ }
+ return code;
+}
+function fillNextProductCode(){
+ const field=$("pcode");
+ if(!field||editingProductKey)return;
+ const current=field.value.trim();
+ if(current&&current!==autoProductCodeValue)return;
+ autoProductCodeValue=nextProductCode();
+ field.value=autoProductCodeValue;
 }
 function findProductByCode(code){const q=String(code||"").trim().toUpperCase();return q?products.find(p=>!p.archived&&makeProductCode(p)===q):null}
 function chooseCodeProduct(type,code){const p=findProductByCode(code);if(!p)return false;$(type+"p").value=p.name;updateType(type);$(type+"s").value=p.size;renderEntryItemPreview(type);return true}
@@ -472,8 +488,9 @@ async function restoreP(i){
   const p=products[i];if(!p)return;
   try{await changeProducts(list=>{const x=list.find(q=>normText(q.name)===normText(p.name)&&normText(q.size)===normText(p.size));if(x)x.archived=false;return list;});alert("Product फिर से चालू हो गया।")}catch(e){showError(e)}
 }
-let editingProductKey=null;
-$("pcode").addEventListener("focus",()=>{if(!editingProductKey&&!$("pcode").value.trim())$("pcode").value=nextProductCode();});
+let editingProductKey=null,autoProductCodeValue="";
+$("pcode").addEventListener("focus",fillNextProductCode);
+$("pcode").addEventListener("input",()=>{if($("pcode").value.trim()!==autoProductCodeValue)autoProductCodeValue="";});
 function editP(i){
   const p=products[i];if(!p)return;
   editingProductKey={name:p.name,size:p.size};
@@ -581,7 +598,7 @@ $("add").onclick=async()=>{
       if(old)Object.assign(old,updated);else list.unshift(updated);
       return list;
     });
-    $("pcode").value=nextProductCode();$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
+    $("pcode").value="";autoProductCodeValue="";fillNextProductCode();$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
     $("itemPhoto").value="";$("itemPhotoCamera").value="";pendingItemPhoto="";$("itemPhotoPreview").removeAttribute("src");$("itemPhotoPreview").classList.add("hidden");
     editingProductKey=null;$("add").textContent="Product / Size Save";
      if(editing){renderItemList(products.map((p,i)=>({...p,_i:i})));activateTab("itemList");}
@@ -812,6 +829,7 @@ function activateTab(tabId, shouldScroll=true){
   document.querySelectorAll("nav button[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tabId));
   try{localStorage.setItem(LAST_TAB_KEY,tabId)}catch(e){}
   if(shouldScroll)window.scrollTo({top:0,behavior:"auto"});
+  if(tabId==="master")fillNextProductCode();
 }
 function restoreLastOpenTab(){
   let last="dashboard";
@@ -849,7 +867,7 @@ document.querySelectorAll("#dashboard .stat-card[data-open-tab]").forEach(card=>
  card.addEventListener("click",open);
  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
 });
-function startApp(user){$("loginScreen").classList.add("hidden");$("app").style.display="block";$("loginMsg").textContent="";restoreLastOpenTab();if(productsRef)productsRef.off();if(entriesRef)entriesRef.off();if(ordersRef)ordersRef.off();productsRef=db.ref("sagarStock/products");entriesRef=db.ref("sagarStock/entries");ordersRef=db.ref("sagarStock/orders");productsRef.on("value",s=>{syncing=true;products=normalizeProducts(s.val());syncing=false;productsLoaded=true;refresh();scheduleAutoLowStockOrderCleanup()},showError);entriesRef.on("value",s=>{syncing=true;entries=s.val()||[];syncing=false;entriesLoaded=true;refresh();scheduleAutoLowStockOrderCleanup()},showError);ordersRef.on("value",s=>{let v=s.val()||{};orders=Object.entries(v).map(([id,o])=>({...o,id}));renderOrders();dashboard();scheduleAutoLowStockOrderCleanup()},showError);runDailyCloudBackup()}
+function startApp(user){$("loginScreen").classList.add("hidden");$("app").style.display="block";$("loginMsg").textContent="";restoreLastOpenTab();if(productsRef)productsRef.off();if(entriesRef)entriesRef.off();if(ordersRef)ordersRef.off();productsRef=db.ref("sagarStock/products");entriesRef=db.ref("sagarStock/entries");ordersRef=db.ref("sagarStock/orders");productsRef.on("value",s=>{syncing=true;products=normalizeProducts(s.val());syncing=false;productsLoaded=true;fillNextProductCode();refresh();scheduleAutoLowStockOrderCleanup()},showError);entriesRef.on("value",s=>{syncing=true;entries=s.val()||[];syncing=false;entriesLoaded=true;refresh();scheduleAutoLowStockOrderCleanup()},showError);ordersRef.on("value",s=>{let v=s.val()||{};orders=Object.entries(v).map(([id,o])=>({...o,id}));renderOrders();dashboard();scheduleAutoLowStockOrderCleanup()},showError);runDailyCloudBackup()}
 const DEVICE_PIN_SALT_KEY="sagarDevicePinSaltV1",DEVICE_PIN_HASH_KEY="sagarDevicePinHashV1";
 let authGateUser=null,forcePinReset=false;
 function showAuthStep(step,title){["emailStep","pinSetupStep","pinLoginStep"].forEach(id=>$(id).classList.toggle("hidden",id!==step));$("authTitle").textContent=title||"Sagar Sweets Secure Login";$("loginMsg").textContent="";}
