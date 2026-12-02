@@ -365,7 +365,7 @@ const auth=firebase.auth(),db=firebase.database();
 const authPersistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 const branches=["ASHOKA MARG","GANGAPUR","TAPOVAN","GOVIND NAGAR","COLLEGE ROAD"],$=x=>document.getElementById(x);
 let products=[],entries=[],orders=[],syncing=false,productsRef=null,entriesRef=null,ordersRef=null,productsLoaded=false,entriesLoaded=false,autoOrderCleanupTimer=0,autoOrderCleanupRunning=false;
-let searchedOrderDate="",orderSearchDone=true;
+let searchedOrderDate="",orderSearchDone=false;
 let historySearchDone=false,historyFromDate="",historyToDate="";
 function localDateString(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`;}
 let today=localDateString(),lastAutoDate=today;
@@ -469,7 +469,7 @@ $("orderSelectedLowStock").onclick=async()=>{
   await db.ref("sagarStock/orders").update(updates);
   const snap=await db.ref("sagarStock/orders").once("value"),v=snap.val()||{};
   orders=Object.entries(v).map(([id,o])=>({...o,id}));
-  orderStatusFilter="";searchedOrderDate=today;orderSearchDone=true;$("orderSearchDate").value=today;renderOrders();
+  orderStatusFilter="";searchedOrderDate="";orderSearchDone=false;$("orderSearchDate").value="";renderOrders();
   activateTab("orderList");$("mainMenu").open=false;
  }catch(e){showError(e);}
 };
@@ -667,13 +667,13 @@ async function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
   }else{
    const blob=await pdfWorker.outputPdf('blob');
    const pdfFile=new File([blob],filename,{type:'application/pdf'});
-   if(navigator.canShare&&navigator.share&&navigator.canShare({files:[pdfFile]})){
+   if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[pdfFile]}))){
     await navigator.share({files:[pdfFile],title:reportTitle,text:'Sagar Sweets PDF Report'});
    }else{
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
-    alert('PDF डाउनलोड हो गई। अब इसे WhatsApp पर Share कर सकते हैं।');
+    alert('PDF डाउनलोड हो गई है। यह आपके मोबाइल के Downloads फोल्डर में मिलेगी। WhatsApp पर भेजने के लिए Downloads से PDF चुनें।');
    }
   }
  }catch(err){console.error('PDF generation failed:',err);alert('PDF नहीं बन पाई: '+(err&&err.message?err.message:'कृपया Internet जाँचकर दोबारा कोशिश करें।'));}
@@ -768,11 +768,11 @@ function selectOrderProductByCode(p){if(!p)return;const productSelect=$("ordProd
 function renderOrderItemPreview(p){$("ordInfo").innerHTML=p?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${itemPhotoHTML(p,76)}<div><b>${esc(p.name)}</b><br>Size: ${esc(p.size)}<br>एक Carton में ${p.per} Box | Order Total = Carton × ${p.per} + Loose Box</div></div>`:"Product चुनें"}
 function updateOrderType(preferredSize){let name=$("ordProduct").value,items=products.filter(p=>!p.archived&&p.name===name);const keepSize=preferredSize??$("ordSize").value;$("ordSize").innerHTML=items.map(p=>`<option value="${esc(p.size)}">${esc(p.size)}</option>`).join("");const selected=items.find(x=>x.size===keepSize)||items[0];if(selected)$("ordSize").value=selected.size;renderOrderItemPreview(selected)}
 $("ordProduct").onchange=()=>{$("ordSize").disabled=false;updateOrderType();};$("ordSize").onchange=updateOrderType;
-$("saveOrder").onclick=()=>{let salesman=$("ordBy").value.trim();if(!salesman){alert("कृपया Salesman का नाम जरूर भरें।");$("ordBy").focus();return;}let p=products.find(p=>p.name===$("ordProduct").value&&p.size===$("ordSize").value),c=Number($("ordCartons").value||0),l=Number($("ordLoose").value||0);if(!p)return alert("पहले Product Master में Product जोड़ें");if(!Number.isInteger(c)||!Number.isInteger(l)||c<0||l<0||(!c&&!l))return alert("Carton और Loose Box Qty सही भरें");let order={date:$("ordDate").value,party:"Factory",by:salesman,code:makeProductCode(p),name:p.name,size:p.size,per:p.per,c,l,total:c*p.per+l,note:$("ordNote").value.trim(),status:"PENDING",createdAt:Date.now()};db.ref("sagarStock/orders").push(order).then(()=>{$("ordCartons").value=1;$("ordLoose").value=0;$("ordNote").value="";searchedOrderDate="";orderSearchDone=true;orderStatusFilter="";$("orderSearchDate").value="";renderOrders();activateTab("orderList");$("mainMenu").open=false;showToast("Order Saved","Order List में सभी Orders दिखाए जा रहे हैं।");}).catch(showError)};
+$("saveOrder").onclick=()=>{let salesman=$("ordBy").value.trim();if(!salesman){alert("कृपया Salesman का नाम जरूर भरें।");$("ordBy").focus();return;}let p=products.find(p=>p.name===$("ordProduct").value&&p.size===$("ordSize").value),c=Number($("ordCartons").value||0),l=Number($("ordLoose").value||0);if(!p)return alert("पहले Product Master में Product जोड़ें");if(!Number.isInteger(c)||!Number.isInteger(l)||c<0||l<0||(!c&&!l))return alert("Carton और Loose Box Qty सही भरें");let order={date:$("ordDate").value,party:"Factory",by:salesman,code:makeProductCode(p),name:p.name,size:p.size,per:p.per,c,l,total:c*p.per+l,note:$("ordNote").value.trim(),status:"PENDING",createdAt:Date.now()};db.ref("sagarStock/orders").push(order).then(()=>{$("ordCode").value="";$("ordCodeSuggestions").innerHTML="";$("ordCodeSuggestions").classList.remove("show");$("ordCartons").value=1;$("ordLoose").value=0;$("ordNote").value="";$("ordInfo").textContent="Enter New Code";orderSearchDone=false;searchedOrderDate="";$("orderSearchDate").value="";renderOrders();activateTab("orders");$("mainMenu").open=false;showToast("Order Saved","Order Book में ऑर्डर सुरक्षित हो गया। अगला Product Code डालें।");$("ordCode").focus();}).catch(showError)};
 let orderStatusFilter="";
 function renderOrders(){
  if(!orderSearchDone){$("orderTable").innerHTML='<p class="note">Order देखने के लिए तारीख चुनकर Search दबाएँ।</p>';$("orderActions").style.display="none";return;}
- let dayOrders=orders.filter(o=>(!orderStatusFilter?(!searchedOrderDate||(o.date||"")===searchedOrderDate):(o.status||"PENDING")===orderStatusFilter)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ let dayOrders=orders.filter(o=>!orderStatusFilter&&(o.date||"")===searchedOrderDate).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
  $("orderListHeading").textContent=orderStatusFilter==="PENDING"?"Pending Orders":orderStatusFilter==="COMPLETED"?"Completed Orders":orderStatusFilter?"All Orders": "Order List";
  if(!dayOrders.length){$("orderTable").innerHTML='<p class="note">इस तारीख का कोई Order नहीं मिला।</p>';$("orderActions").style.display="none";return;}
  $("orderActions").style.display="flex";
@@ -802,7 +802,7 @@ function scheduleAutoLowStockOrderCleanup(){
 }
 function completeOrder(id){let o=orders.find(x=>x.id===id);if(!o||o.status==="COMPLETED")return;if(!confirm("क्या फैक्ट्री से इस Order का पूरा माल मिल गया है? Status COMPLETED कर दें?"))return;db.ref("sagarStock/orders/"+id).update({status:"COMPLETED",completedAt:Date.now()}).then(()=>alert("Order COMPLETED हो गया। रिकॉर्ड सुरक्षित है।")).catch(showError)}
 window.completeOrder=completeOrder;
-$("searchOrders").onclick=()=>{let d=$("orderSearchDate").value;orderStatusFilter="";searchedOrderDate=d||"";orderSearchDone=true;renderOrders()};
+$("searchOrders").onclick=()=>{let d=$("orderSearchDate").value;if(!d){orderSearchDone=false;renderOrders();return alert("कृपया Order Date चुनें।");}orderStatusFilter="";searchedOrderDate=d;orderSearchDone=true;renderOrders()};
 $("deleteSelectedOrders").onclick=()=>{let ids=[...document.querySelectorAll(".order-check:checked")].map(x=>x.value);if(!ids.length)return alert("पहले Delete करने के लिए Order चुनें।");if(!confirm("चुने हुए "+ids.length+" Order हमेशा के लिए Delete करने हैं?"))return;let updates={};ids.forEach(id=>updates[id]=null);db.ref("sagarStock/orders").update(updates).then(()=>alert("चुने हुए Order Delete हो गए।")).catch(showError)};
 
 function orderRows(){return orders.filter(o=>!orderSearchDone||(o.date||"")===searchedOrderDate).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(o=>({"Order Date":o.date||"","Party":o.party||"Factory","Product":o.name||"","Size":o.size||"","Box per Carton":o.per||0,"Carton Qty":Number(o.c)||0,"Loose Box Qty":Number(o.l)||0,"Total Box Qty":Number(o.total)||0,"Note":o.note||"","Status":o.status||"PENDING"}))}
@@ -863,7 +863,7 @@ document.querySelectorAll("#dashboard .stat-card[data-open-tab]").forEach(card=>
  const open=()=>{
   const tab=card.dataset.openTab;
   activateTab(tab,false);
-  if(tab==="orderList"){orderStatusFilter=card.dataset.orderStatus||"";searchedOrderDate="";orderSearchDone=true;renderOrders();}
+  if(tab==="orderList"){orderStatusFilter="";searchedOrderDate="";orderSearchDone=false;$("orderSearchDate").value="";renderOrders();}
   if(tab==="dashboard")dashboard();
   if(tab==="report"){reportSearchDone=false;report();}
   if(tab==="lowStock"){lowStockSearchDone=false;$("lowStockTable").innerHTML='<p class="note">Low Stock देखने के लिए Search दबाएँ।</p>';}
