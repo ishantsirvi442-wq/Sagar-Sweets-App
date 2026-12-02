@@ -604,7 +604,7 @@ $("add").onclick=async()=>{
     $("pcode").value="";autoProductCodeValue="";$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
     $("itemPhoto").value="";$("itemPhotoCamera").value="";pendingItemPhoto="";$("itemPhotoPreview").removeAttribute("src");$("itemPhotoPreview").classList.add("hidden");
     editingProductKey=null;$("add").textContent="Product / Size Save";
-     if(editing){renderItemList(products.map((p,i)=>({...p,_i:i})));activateTab("itemList");}
+     if(editing){selectItemMode(itemMode);activateTab("itemList");}
     showToast(editing?"Item Updated":"Item Saved",editing?"Product details और photo अपडेट हो गए।":"Product / Size has been saved successfully.");
   }catch(err){showError(err)}
   finally{addButton.disabled=false}
