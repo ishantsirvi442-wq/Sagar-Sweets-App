@@ -632,7 +632,7 @@ async function entry(t){
 $("si").onclick=()=>entry("i");$("so").onclick=()=>entry("o");
 document.querySelectorAll("[data-item-mode]").forEach(b=>b.onclick=()=>selectItemMode(b.dataset.itemMode));
 $("searchItems").onclick=runItemSearch;
-$("itemSearchText").addEventListener("keydown",e=>{if(e.key==="Enter")runItemSearch()});
+// Item List results are shown only after the Search button is pressed.
 function itemRows(){return itemResults.map(p=>({"Item":p.name,"Size":p.size,"Box per Carton":p.per,"Minimum Stock (Carton)":Number(p.minStock)||0,"Maximum Stock (Carton)":Number(p.maxStock)||0,"Current Stock (Carton)":Number(stockCartons(p).toFixed(2)),"Stock Status":p.archived?"Archived":stockLevelLabel(p)}));}
 $("excelItems").onclick=()=>{if(!itemSearchDone||!itemResults.length)return alert("पहले Tab चुनकर Search करें।");if(typeof XLSX==="undefined")return alert("Excel Export library load नहीं हुई। Internet चालू करके फिर कोशिश करें।");let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(itemRows()),"Item List");XLSX.writeFile(wb,"Sagar_Sweets_Item_List_"+today+".xlsx")};
 async function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
