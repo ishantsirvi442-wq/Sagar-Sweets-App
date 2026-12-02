@@ -601,7 +601,7 @@ $("add").onclick=async()=>{
       if(old)Object.assign(old,updated);else list.unshift(updated);
       return list;
     });
-    $("pcode").value="";autoProductCodeValue="";fillNextProductCode();$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
+    $("pcode").value="";autoProductCodeValue="";$("pn").value=$("ps").value=$("pp").value=$("pmin").value=$("pmax").value="";
     $("itemPhoto").value="";$("itemPhotoCamera").value="";pendingItemPhoto="";$("itemPhotoPreview").removeAttribute("src");$("itemPhotoPreview").classList.add("hidden");
     editingProductKey=null;$("add").textContent="Product / Size Save";
      if(editing){renderItemList(products.map((p,i)=>({...p,_i:i})));activateTab("itemList");}
