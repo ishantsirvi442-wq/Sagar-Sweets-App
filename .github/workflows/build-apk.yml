@@ -11,6 +11,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
+      - 'native-android/**'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -40,6 +41,10 @@ jobs:
           cp -R icons/. www/icons/
       - name: Generate Android project
         run: npx cap add android
+      - name: Install native Android share bridge
+        run: |
+          mkdir -p android/app/src/main/java/com/sagarsweets/stock
+          cp native-android/MainActivity.java android/app/src/main/java/com/sagarsweets/stock/MainActivity.java
       - name: Sync web app into Android
         run: npx cap sync android
       - name: Build debug APK
