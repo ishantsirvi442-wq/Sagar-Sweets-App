@@ -404,7 +404,8 @@ function fillNextProductCode(){
  autoProductCodeValue=nextProductCode();
  field.value=autoProductCodeValue;
 }
-function findProductsByCode(code){const q=String(code||"").trim().toUpperCase();return q?products.filter(p=>!p.archived&&makeProductCode(p)===q):[]}\nfunction findProductByCode(code){const matches=findProductsByCode(code);return matches.length===1?matches[0]:null}
+function findProductsByCode(code){const q=String(code||"").trim().toUpperCase();return q?products.filter(p=>!p.archived&&makeProductCode(p)===q):[]}
+function findProductByCode(code){const matches=findProductsByCode(code);return matches.length===1?matches[0]:null}
 function chooseCodeProduct(type,code,selectedProduct){const p=selectedProduct||findProductByCode(code);if(!p)return false;$(type+"p").value=p.name;updateType(type);$(type+"s").value=p.size;$(type+"s").disabled=true;renderEntryItemPreview(type);return true}
 async function changeProducts(mutator){
   if(!auth.currentUser) throw new Error("Login session नहीं है। कृपया Admin से दोबारा Login करें।");
