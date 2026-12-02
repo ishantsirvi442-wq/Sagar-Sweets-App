@@ -673,7 +673,7 @@ async function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
-    alert('PDF डाउनलोड हो गई है। यह आपके मोबाइल के Downloads फोल्डर में मिलेगी। WhatsApp पर भेजने के लिए Downloads से PDF चुनें।');
+    alert('इस Browser में Direct Share उपलब्ध नहीं है। PDF डाउनलोड कर दी गई है।');
    }
   }
  }catch(err){console.error('PDF generation failed:',err);alert('PDF नहीं बन पाई: '+(err&&err.message?err.message:'कृपया Internet जाँचकर दोबारा कोशिश करें।'));}
