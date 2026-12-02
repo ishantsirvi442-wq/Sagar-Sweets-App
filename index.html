@@ -835,6 +835,7 @@ function activateTab(tabId, shouldScroll=true){
   try{localStorage.setItem(LAST_TAB_KEY,tabId)}catch(e){}
   if(shouldScroll)window.scrollTo({top:0,behavior:"auto"});
   if(tabId==="master")fillNextProductCode();
+  if(tabId==="itemList")selectItemMode(itemMode);
 }
 function restoreLastOpenTab(){
   let last="dashboard";
