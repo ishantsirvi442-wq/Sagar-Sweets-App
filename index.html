@@ -634,7 +634,7 @@ document.querySelectorAll("[data-item-mode]").forEach(b=>b.onclick=()=>selectIte
 $("searchItems").onclick=runItemSearch;
 // Item List results are shown only after the Search button is pressed.
 function itemRows(){return itemResults.map(p=>({"Item":p.name,"Size":p.size,"Box per Carton":p.per,"Minimum Stock (Carton)":Number(p.minStock)||0,"Maximum Stock (Carton)":Number(p.maxStock)||0,"Current Stock (Carton)":Number(stockCartons(p).toFixed(2)),"Stock Status":p.archived?"Archived":stockLevelLabel(p)}));}
-$("excelItems").onclick=()=>{if(!itemSearchDone||!itemResults.length)return alert("पहले Tab चुनकर Search करें।");if(typeof XLSX==="undefined")return alert("Excel Export library load नहीं हुई। Internet चालू करके फिर कोशिश करें।");let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(itemRows()),"Item List");XLSX.writeFile(wb,"Sagar_Sweets_Item_List_"+today+".xlsx")};
+$("excelItems").onclick=()=>{if(!itemSearchDone||!itemResults.length)return alert("पहले Tab चुनकर Search करें।");if(typeof XLSX==="undefined")return alert("Excel Export library load नहीं हुई। Internet चालू करके फिर कोशिश करें।");let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(itemRows()),"Item List");deliverWorkbook(wb,"Sagar_Sweets_Item_List_"+today+".xlsx",true,"Item List")};
 async function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
  const section=$(sectionId),card=section&&section.querySelector('.card');
  if(!card)return alert('PDF रिपोर्ट तैयार नहीं हो सकी।');
@@ -663,7 +663,7 @@ async function runProfessionalPDF(sectionId,bodyClass,reportTitle,metaText){
    const dataUri=await pdfWorker.outputPdf('datauristring');
    const base64=dataUri.split(',')[1];
    if(!base64)throw new Error('PDF data खाली है');
-   window.AndroidPdf.savePdf(base64,filename);
+   window.AndroidPdf.savePdf(base64,filename,true);
   }else{
    const blob=await pdfWorker.outputPdf('blob');
    const pdfFile=new File([blob],filename,{type:'application/pdf'});
@@ -727,20 +727,20 @@ async function deliverWorkbook(wb,fileName,shareAfterSave=false,title="Sagar Swe
  try{
   if(window.AndroidPdf&&typeof window.AndroidPdf.saveExcel==="function"){
    const base64=XLSX.write(wb,{bookType:"xlsx",type:"base64"});
-   window.AndroidPdf.saveExcel(base64,fileName,shareAfterSave);
+   window.AndroidPdf.saveExcel(base64,fileName,true);
    return;
   }
   const blob=new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:EXCEL_MIME});
   const file=new File([blob],fileName,{type:EXCEL_MIME});
-  if(shareAfterSave&&navigator.canShare&&navigator.canShare({files:[file]})){
+  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
    await navigator.share({files:[file],title,text:title});
   }else{
    XLSX.writeFile(wb,fileName);
-   if(shareAfterSave)alert("Excel डाउनलोड हो गई। Downloads से WhatsApp या Email पर भेजें।");
+   if(shareAfterSave)alert("इस Browser में Direct Share उपलब्ध नहीं है। Excel डाउनलोड कर दी गई है।");
   }
  }catch(e){if(e.name!=="AbortError")alert("Excel तैयार नहीं हुई: "+(e.message||e));}
 }
-function saveExcel(){let wb=exportWorkbook();if(wb)deliverWorkbook(wb,"Sagar_Sweets_Stock_Report_"+today+".xlsx",false)}
+function saveExcel(){let wb=exportWorkbook();if(wb)deliverWorkbook(wb,"Sagar_Sweets_Stock_Report_"+today+".xlsx",true,"Stock Report")}
 $("excelReport").onclick=saveExcel;
 $("shareExcel").onclick=async()=>{let wb=exportWorkbook();if(wb)await deliverWorkbook(wb,"Sagar_Sweets_Stock_Report_"+today+".xlsx",true,"Stock Report")};
 function printReport(branchMode=false){if(branchMode&&!branchSearchDone)return alert("पहले Branch Wise Search दबाएँ。");if(!branchMode&&!reportSearchDone)return alert("पहले Stock Report में Search दबाएँ。");if(branchMode){const branch=$("branchWiseFilter").value||"All Branches",from=$("branchDateFrom").value||"Beginning",to=$("branchDateTo").value||"Today";runProfessionalPDF("branchReport","print-branch-report","BRANCH WISE STOCK REPORT",branch+" • "+from+" to "+to+" • Sent Stock");}else{const product=$("filter").selectedOptions[0]?.textContent||"All Products";runProfessionalPDF("report","print-report","FACTORY CLOSING STOCK REPORT",product+" • Date: "+today);}}
@@ -761,7 +761,7 @@ $("searchHistory").onclick=()=>{
 };
 function historyRows(){return filteredHistoryEntries().map(e=>({"Date":e.date||"","Type":e.type==="in"?"STOCK IN":"STOCK OUT","Party":e.party||"","Entry By":e.by||"","Product":e.name||"","Size":e.size||"","Carton Qty":Number(e.c)||0,"Loose Box Qty":Number(e.l)||0,"Total Box Qty":Number(e.total)||0}))}
 function historyWorkbook(){if(!historySearchDone)return alert("पहले तारीख चुनकर Search करें।"),null;if(typeof XLSX==="undefined"){alert("Excel Export library load नहीं हुई। Internet चालू करके फिर कोशिश करें।");return null}let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(historyRows()),"Entry History");return wb}
-$("excelHistory").onclick=()=>{let wb=historyWorkbook();if(wb)deliverWorkbook(wb,"Sagar_Sweets_Entry_History_"+historyFromDate+"_to_"+historyToDate+".xlsx",false)};
+$("excelHistory").onclick=()=>{let wb=historyWorkbook();if(wb)deliverWorkbook(wb,"Sagar_Sweets_Entry_History_"+historyFromDate+"_to_"+historyToDate+".xlsx",true,"Stock Entry History")};
 $("shareHistory").onclick=async()=>{let wb=historyWorkbook();if(wb)await deliverWorkbook(wb,"Sagar_Sweets_Entry_History_"+historyFromDate+"_to_"+historyToDate+".xlsx",true,"Stock Entry History")};
 $("pdfHistory").onclick=()=>{if(!historySearchDone)return alert("पहले तारीख चुनकर Search करें।");runProfessionalPDF("history","print-history","STOCK ENTRY HISTORY",historyFromDate+" to "+historyToDate+" • Entries: "+filteredHistoryEntries().length)};
 function selectOrderProductByCode(p){if(!p)return;const productSelect=$("ordProduct");const names=[...new Set(products.filter(x=>!x.archived).map(x=>x.name))];productSelect.innerHTML=names.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join("");productSelect.value=p.name;updateOrderType(p.size);$("ordSize").value=p.size;$("ordSize").disabled=true;renderOrderItemPreview(p);}
@@ -807,8 +807,8 @@ $("deleteSelectedOrders").onclick=()=>{let ids=[...document.querySelectorAll(".o
 
 function orderRows(){return orders.filter(o=>!orderSearchDone||(o.date||"")===searchedOrderDate).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(o=>({"Order Date":o.date||"","Party":o.party||"Factory","Product":o.name||"","Size":o.size||"","Box per Carton":o.per||0,"Carton Qty":Number(o.c)||0,"Loose Box Qty":Number(o.l)||0,"Total Box Qty":Number(o.total)||0,"Note":o.note||"","Status":o.status||"PENDING"}))}
 function orderWorkbook(){if(typeof XLSX==="undefined"){alert("Excel Export library load नहीं हुई। Internet चालू करके फिर कोशिश करें।");return null}let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(orderRows()),"Factory Orders");return wb}
-$("excelOrders").onclick=()=>{if(!orderSearchDone)return alert("पहले तारीख चुनकर Search करें।");let wb=orderWorkbook();if(wb)XLSX.writeFile(wb,"Sagar_Sweets_Factory_Orders_"+today+".xlsx")};
-$("shareOrders").onclick=async()=>{if(!orderSearchDone)return alert("पहले तारीख चुनकर Search करें।");let wb=orderWorkbook();if(!wb)return;let blob=new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),file=new File([blob],"Sagar_Sweets_Factory_Orders_"+today+".xlsx",{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Sagar Sweets Factory Orders",text:"Factory Order Book"})}catch(e){if(e.name!=="AbortError")alert("Share नहीं हो पाया: "+e.message)}}else{XLSX.writeFile(wb,"Sagar_Sweets_Factory_Orders_"+today+".xlsx");alert("Excel डाउनलोड हो गया। Downloads से WhatsApp या Email पर भेजें।")}};
+$("excelOrders").onclick=()=>{if(!orderSearchDone)return alert("पहले तारीख चुनकर Search करें।");let wb=orderWorkbook();if(wb)deliverWorkbook(wb,"Sagar_Sweets_Factory_Orders_"+today+".xlsx",true,"Factory Orders")};
+$("shareOrders").onclick=async()=>{if(!orderSearchDone)return alert("पहले तारीख चुनकर Search करें।");let wb=orderWorkbook();if(wb)await deliverWorkbook(wb,"Sagar_Sweets_Factory_Orders_"+today+".xlsx",true,"Factory Orders")};
 $("pdfOrders").onclick=()=>{if(!orderSearchDone)return alert("पहले तारीख चुनकर Search करें।");const count=orders.filter(o=>(o.date||"")===searchedOrderDate).length;runProfessionalPDF("orderList","print-order","FACTORY ORDER LIST",searchedOrderDate+" • Orders: "+count)};
 let toastTimer;function showToast(title,message){const box=$("appToast");if(!box)return;$("toastTitle").textContent=title;$("toastMessage").textContent=message;box.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.remove("show"),3500)}
 function localBackupDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
