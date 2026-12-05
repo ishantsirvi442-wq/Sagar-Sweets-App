@@ -89,7 +89,7 @@ public class MainActivity extends BridgeActivity {
     public void onBackPressed() {
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
         if (webView != null) {
-            webView.evaluateJavascript("(function(){var a=document.querySelector('.tab.active');var id=a&&a.id;if(id&&id!=='dashboard'){history.back();}else if(window.AndroidPdf&&window.AndroidPdf.showExitDialog){window.AndroidPdf.showExitDialog();}})();", null);
+            webView.evaluateJavascript("if(window.handleAndroidBack){window.handleAndroidBack();}else if(window.AndroidPdf&&window.AndroidPdf.showExitDialog){window.AndroidPdf.showExitDialog();}", null);
         } else {
             super.onBackPressed();
         }
