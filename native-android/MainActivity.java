@@ -12,11 +12,23 @@ import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.Toast;
+import android.app.AlertDialog;
 import com.getcapacitor.BridgeActivity;
 import java.io.OutputStream;
 
 public class MainActivity extends BridgeActivity {
     public class FileShareBridge {
+        @JavascriptInterface
+        public void showExitDialog() {
+            runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this)
+                .setTitle("Sagar Sweets")
+                .setMessage("क्या आप ऐप से बाहर निकलना चाहते हैं?")
+                .setPositiveButton("Yes", (dialog, which) -> finish())
+                .setNegativeButton("No", (dialog, which) -> dialog.dismiss())
+                .setCancelable(true)
+                .show());
+        }
+
         @JavascriptInterface
         public void savePdf(String base64, String fileName, boolean shareAfterSave) {
             saveAndShare(base64, fileName, "application/pdf", shareAfterSave);
@@ -69,6 +81,17 @@ public class MainActivity extends BridgeActivity {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this,
                     "File save/share nahi hui: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView != null) {
+            webView.evaluateJavascript("(function(){var a=document.querySelector('.tab.active');var id=a&&a.id;if(id&&id!=='dashboard'){history.back();}else if(window.AndroidPdf&&window.AndroidPdf.showExitDialog){window.AndroidPdf.showExitDialog();}})();", null);
+        } else {
+            super.onBackPressed();
         }
     }
 
