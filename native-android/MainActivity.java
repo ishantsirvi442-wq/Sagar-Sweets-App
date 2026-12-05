@@ -4,6 +4,9 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.graphics.Color;
+import android.view.View;
+import android.view.WindowManager;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
@@ -72,6 +75,13 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Keep Android's real status bar visible above the app.
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().setStatusBarColor(Color.rgb(79, 20, 34));
+        getWindow().setNavigationBarColor(Color.rgb(79, 20, 34));
+        getWindow().getDecorView().setSystemUiVisibility(0);
+
         WebView webView = getBridge().getWebView();
         if (webView != null) {
             webView.addJavascriptInterface(new FileShareBridge(), "AndroidPdf");
