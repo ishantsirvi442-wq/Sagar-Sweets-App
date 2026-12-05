@@ -1472,4 +1472,50 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 </style>
 
+
+<script id="android-native-back-fix">
+/* Route Android hardware Back through the app's tab history instead of closing the WebView. */
+(()=>{
+  let backListenerAttached=false;
+  const closeDrawer=()=>{
+    const drawer=document.getElementById("menuPage");
+    if(drawer&&drawer.classList.contains("erp-drawer-open")){
+      drawer.classList.remove("erp-drawer-open");
+      document.body.classList.remove("erp-drawer-visible");
+      document.querySelectorAll("#mobileBottomNav button").forEach(b=>b.classList.toggle("active",b.dataset.mobileTab==="menu"));
+      return true;
+    }
+    return false;
+  };
+  const handleAndroidBack=()=>{
+    if(closeDrawer())return;
+    const current=window.mobileCurrentTab||"dashboard";
+    if(current!=="dashboard"){
+      if(window.history&&window.history.state&&window.history.state.sagarTab){
+        window.history.back();
+      }else{
+        const fallback=document.getElementById("dashboard");
+        if(fallback&&typeof window.activateTab==="function")window.activateTab("dashboard");
+      }
+      return;
+    }
+    const leave=window.confirm("क्या आप Sagar Sweets App से बाहर निकलना चाहते हैं?\n\nYes = ऐप बंद करें\nNo = ऐप में वापस रहें");
+    if(leave){
+      const app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+      if(app&&typeof app.exitApp==="function")app.exitApp();
+      else if(window.navigator&&window.navigator.app&&typeof window.navigator.app.exitApp==="function")window.navigator.app.exitApp();
+    }
+  };
+  const attach=()=>{
+    if(backListenerAttached)return;
+    const app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+    if(!app||typeof app.addListener!=="function")return;
+    backListenerAttached=true;
+    app.addListener("backButton",()=>handleAndroidBack());
+  };
+  attach();
+  document.addEventListener("DOMContentLoaded",attach,{once:true});
+  window.addEventListener("load",attach,{once:true});
+})();
+</script>
 </body></html>
