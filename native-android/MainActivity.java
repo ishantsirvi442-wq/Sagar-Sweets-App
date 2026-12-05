@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.view.View;
 import android.view.WindowManager;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
@@ -95,19 +97,34 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    // Reserve a real status-bar area rather than drawing the app behind it.
+    private void applySystemBars() {
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN
+            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        getWindow().setStatusBarColor(Color.rgb(79, 20, 34));
+        getWindow().setNavigationBarColor(Color.rgb(79, 20, 34));
+        WindowInsetsControllerCompat controller =
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.show(androidx.core.view.WindowInsetsCompat.Type.statusBars());
+        controller.setAppearanceLightStatusBars(false);
+        controller.setAppearanceLightNavigationBars(false);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        // Keep Android's real status bar visible above the app.
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        getWindow().setStatusBarColor(Color.rgb(79, 20, 34));
-        getWindow().setNavigationBarColor(Color.rgb(79, 20, 34));
-        getWindow().getDecorView().setSystemUiVisibility(0);
-
+        applySystemBars();
         WebView webView = getBridge().getWebView();
         if (webView != null) {
             webView.addJavascriptInterface(new FileShareBridge(), "AndroidPdf");
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applySystemBars();
     }
 }
