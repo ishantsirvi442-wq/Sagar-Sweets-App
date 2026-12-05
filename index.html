@@ -916,7 +916,23 @@ function restoreLastOpenTab(){
 // Android hardware/system Back button: return through the app's previously opened tabs.
 window.addEventListener("popstate",event=>{
   const tab=event.state&&event.state.sagarTab;
-  if(!tab)return;
+  if(!tab){
+    const shouldExit=window.confirm("क्या आप Sagar Sweets App से बाहर निकलना चाहते हैं?\n\nYes = ऐप बंद करें\nNo = ऐप में वापस रहें");
+    if(shouldExit){
+      try{
+        if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App&&window.Capacitor.Plugins.App.exitApp){
+          window.Capacitor.Plugins.App.exitApp();
+        }else if(window.navigator&&window.navigator.app&&window.navigator.app.exitApp){
+          window.navigator.app.exitApp();
+        }else{
+          window.close();
+        }
+      }catch(e){console.warn("App exit request:",e);window.close();}
+    }else{
+      try{history.pushState({sagarTab:mobileCurrentTab},"","#"+mobileCurrentTab);}catch(e){}
+    }
+    return;
+  }
   const target=document.getElementById(tab);
   if(!target||!target.classList.contains("tab"))return;
   handlingMobilePopState=true;
