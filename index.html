@@ -883,7 +883,15 @@ $("searchBranchReport").onclick=()=>{branchSearchDone=true;renderBranchReport();
 // Remember the last open menu so a page refresh returns to the same screen.
 const LAST_TAB_KEY="sagarLastOpenTab";
 let desktopCurrentTab="dashboard",desktopPreviousTab="dashboard";
+let mobileCurrentTab="dashboard",handlingMobilePopState=false;
 function activateTab(tabId, shouldScroll=true){
+  if(!handlingMobilePopState && tabId!==mobileCurrentTab){
+    try{
+      history.pushState({sagarTab:mobileCurrentTab},"","#"+mobileCurrentTab);
+      history.replaceState({sagarTab:tabId},"","#"+tabId);
+    }catch(e){}
+  }
+  mobileCurrentTab=tabId;
   const target=document.getElementById(tabId);
   if(!target || !target.classList.contains("tab")) tabId="dashboard";
   if(window.matchMedia("(min-width: 701px)").matches && tabId!=="menuPage" && tabId!==desktopCurrentTab){desktopPreviousTab=desktopCurrentTab;desktopCurrentTab=tabId;}
@@ -900,9 +908,28 @@ function restoreLastOpenTab(){
   const valid=document.getElementById(last);
   if(!valid||!valid.classList.contains("tab"))last="dashboard";
   activateTab(last,false);
+  mobileCurrentTab=last;
+  try{history.replaceState({sagarTab:last},"","#"+last);}catch(e){}
   const activeButton=last==="dashboard"?"":(["in","out"].includes(last)?"mobileStockButton":(["master","itemList","bulkUpload"].includes(last)?"mobileItemsButton":"mobileMenuButton"));
   document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",activeButton?x.id===activeButton:x.dataset.mobileTab==="dashboard"));
 }
+// Android hardware/system Back button: return through the app's previously opened tabs.
+window.addEventListener("popstate",event=>{
+  const tab=event.state&&event.state.sagarTab;
+  if(!tab)return;
+  const target=document.getElementById(tab);
+  if(!target||!target.classList.contains("tab"))return;
+  handlingMobilePopState=true;
+  mobileCurrentTab=tab;
+  activateTab(tab,false);
+  handlingMobilePopState=false;
+  document.querySelectorAll("#mobileBottomNav button").forEach(b=>{
+    const activeId=tab==="dashboard"?"":(["in","out"].includes(tab)?"mobileStockButton":(["master","itemList","bulkUpload"].includes(tab)?"mobileItemsButton":"mobileMenuButton"));
+    b.classList.toggle("active",activeId?b.id===activeId:b.dataset.mobileTab==="dashboard");
+  });
+  if(tab==="dashboard")dashboard();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
 // Add a consistent Back-to-Dashboard control to every menu screen.
 document.querySelectorAll("main .tab:not(#dashboard)").forEach(sec=>{if(sec.querySelector(".tab-back"))return;const back=document.createElement("button");back.type="button";back.className="tab-back no-print";back.textContent="← Back";back.onclick=()=>{if(window.matchMedia("(min-width: 701px)").matches){const target=document.getElementById(desktopPreviousTab);const backTarget=target&&target.classList.contains("tab")?desktopPreviousTab:"dashboard";activateTab(backTarget);if(backTarget==="dashboard")dashboard();}else{activateTab("menuPage");document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.id==="mobileMenuButton"));}window.scrollTo({top:0,behavior:"smooth"});};sec.insertBefore(back,sec.firstChild);});
 document.querySelectorAll("#mobileBottomNav button[data-mobile-tab]").forEach(b=>b.onclick=()=>{activateTab(b.dataset.mobileTab,false);if(b.dataset.mobileTab==="dashboard")dashboard();document.getElementById("mainMenu").open=false;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x===b));window.scrollTo({top:0,behavior:"smooth"});});
