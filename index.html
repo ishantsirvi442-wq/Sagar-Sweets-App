@@ -1,6 +1,6 @@
 <!-- Android APK rebuild: factory order product-code autofill fix -->
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no"><title>Sagar Sweets Stock</title><meta name="theme-color" content="#641b2b"><meta name="description" content="Sagar Sweets Stock Management"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/sagar-logo.svg?v=8">
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Sagar Sweets Stock</title><meta name="theme-color" content="#641b2b"><meta name="description" content="Sagar Sweets Stock Management"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/sagar-logo.svg?v=8">
 <style>
 :root{--maroon:#641b2b;--maroon2:#842b3d;--gold:#c79a43;--gold2:#ead7a7;--cream:#fbf8f1;--ink:#2b2430;--muted:#766d70;--line:#eadfe0;--green:#287a52}
 *{box-sizing:border-box}
@@ -1304,6 +1304,46 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   #menuPage.erp-drawer-open .mobile-menu-row>i { color:#641b2b !important; }
 }
 </style>
+<style id="marg-mobile-safe-area-fix">
+/* Respect Android status/navigation bars and keep the mobile workspace visible. */
+@media (max-width:700px) {
+  body {
+    padding-top:env(safe-area-inset-top) !important;
+    padding-bottom:calc(62px + env(safe-area-inset-bottom)) !important;
+    min-height:100dvh !important;
+  }
+  #app > header {
+    box-sizing:border-box !important;
+    height:calc(56px + env(safe-area-inset-top)) !important;
+    min-height:calc(56px + env(safe-area-inset-top)) !important;
+    padding:calc(5px + env(safe-area-inset-top)) 12px 5px !important;
+  }
+  #app > header .header-brand-logo {
+    width:42px !important;height:42px !important;
+  }
+  #app > main {
+    padding-top:10px !important;
+    padding-bottom:18px !important;
+    min-height:0 !important;
+  }
+  #mobileBottomNav {
+    box-sizing:border-box !important;
+    height:calc(58px + env(safe-area-inset-bottom)) !important;
+    bottom:0 !important;
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom)) !important;
+  }
+  #mobileBottomNav button { min-height:48px !important; }
+  #menuPage.erp-drawer-open {
+    top:calc(56px + env(safe-area-inset-top)) !important;
+    bottom:calc(58px + env(safe-area-inset-bottom)) !important;
+  }
+  body.erp-drawer-visible::before {
+    top:calc(56px + env(safe-area-inset-top)) !important;
+    bottom:calc(58px + env(safe-area-inset-bottom)) !important;
+  }
+}
+</style>
+
 <script id="marg-erp-mobile-drawer">
 (()=>{
  const drawer=document.getElementById("menuPage");
