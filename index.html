@@ -884,13 +884,11 @@ $("searchBranchReport").onclick=()=>{branchSearchDone=true;renderBranchReport();
 const LAST_TAB_KEY="sagarLastOpenTab";
 let desktopCurrentTab="dashboard",desktopPreviousTab="dashboard";
 let mobileCurrentTab="dashboard",handlingMobilePopState=false;
+let mobileTabStack=[];
 function activateTab(tabId, shouldScroll=true){
-  if(!handlingMobilePopState && tabId!==mobileCurrentTab){
-    try{
-      history.pushState({sagarTab:mobileCurrentTab},"","#"+mobileCurrentTab);
-      history.replaceState({sagarTab:tabId},"","#"+tabId);
-    }catch(e){}
-  }
+  const requested=document.getElementById(tabId);
+  if(!requested || !requested.classList.contains("tab")) tabId="dashboard";
+  if(!handlingMobilePopState && tabId!==mobileCurrentTab) mobileTabStack.push(mobileCurrentTab);
   mobileCurrentTab=tabId;
   const target=document.getElementById(tabId);
   if(!target || !target.classList.contains("tab")) tabId="dashboard";
@@ -907,8 +905,11 @@ function restoreLastOpenTab(){
   try{last=localStorage.getItem(LAST_TAB_KEY)||"dashboard"}catch(e){}
   const valid=document.getElementById(last);
   if(!valid||!valid.classList.contains("tab"))last="dashboard";
-  activateTab(last,false);
+  handlingMobilePopState=true;
+  mobileTabStack=[];
   mobileCurrentTab=last;
+  activateTab(last,false);
+  handlingMobilePopState=false;
   try{history.replaceState({sagarTab:last},"","#"+last);}catch(e){}
   const activeButton=last==="dashboard"?"":(["in","out"].includes(last)?"mobileStockButton":(["master","itemList","bulkUpload"].includes(last)?"mobileItemsButton":"mobileMenuButton"));
   document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",activeButton?x.id===activeButton:x.dataset.mobileTab==="dashboard"));
@@ -946,6 +947,28 @@ window.addEventListener("popstate",event=>{
   if(tab==="dashboard")dashboard();
   window.scrollTo({top:0,behavior:"smooth"});
 });
+// Native Android Back button uses this explicit in-app tab stack (not WebView URL history).
+window.handleAndroidBack=function(){
+  if(mobileCurrentTab!=="dashboard"){
+    let previous="dashboard";
+    while(mobileTabStack.length){
+      const candidate=mobileTabStack.pop();
+      const el=document.getElementById(candidate);
+      if(el&&el.classList.contains("tab")){previous=candidate;break;}
+    }
+    handlingMobilePopState=true;
+    activateTab(previous,false);
+    handlingMobilePopState=false;
+    document.querySelectorAll("#mobileBottomNav button").forEach(b=>{
+      const activeId=previous==="dashboard"?"":(["in","out"].includes(previous)?"mobileStockButton":(["master","itemList","bulkUpload"].includes(previous)?"mobileItemsButton":"mobileMenuButton"));
+      b.classList.toggle("active",activeId?b.id===activeId:b.dataset.mobileTab==="dashboard");
+    });
+    if(previous==="dashboard")dashboard();
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  if(window.AndroidPdf&&typeof window.AndroidPdf.showExitDialog==="function")window.AndroidPdf.showExitDialog();
+};
 // Add a consistent Back-to-Dashboard control to every menu screen.
 document.querySelectorAll("main .tab:not(#dashboard)").forEach(sec=>{if(sec.querySelector(".tab-back"))return;const back=document.createElement("button");back.type="button";back.className="tab-back no-print";back.textContent="← Back";back.onclick=()=>{if(window.matchMedia("(min-width: 701px)").matches){const target=document.getElementById(desktopPreviousTab);const backTarget=target&&target.classList.contains("tab")?desktopPreviousTab:"dashboard";activateTab(backTarget);if(backTarget==="dashboard")dashboard();}else{activateTab("menuPage");document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.id==="mobileMenuButton"));}window.scrollTo({top:0,behavior:"smooth"});};sec.insertBefore(back,sec.firstChild);});
 document.querySelectorAll("#mobileBottomNav button[data-mobile-tab]").forEach(b=>b.onclick=()=>{activateTab(b.dataset.mobileTab,false);if(b.dataset.mobileTab==="dashboard")dashboard();document.getElementById("mainMenu").open=false;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x===b));window.scrollTo({top:0,behavior:"smooth"});});
@@ -973,7 +996,7 @@ document.querySelectorAll("#dashboard .stat-card[data-open-tab]").forEach(card=>
  card.addEventListener("click",open);
  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
 });
-function startApp(user){$("loginScreen").classList.add("hidden");$("app").style.display="block";$("loginMsg").textContent="";try{localStorage.removeItem(LAST_TAB_KEY);history.replaceState({sagarTab:"dashboard"},"","#dashboard");}catch(e){}handlingMobilePopState=true;mobileCurrentTab="dashboard";activateTab("dashboard",false);handlingMobilePopState=false;$("mainMenu").open=false;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.dataset.mobileTab==="dashboard"));window.scrollTo({top:0,behavior:"auto"});dashboard();if(productsRef)productsRef.off();if(entriesRef)entriesRef.off();if(ordersRef)ordersRef.off();productsRef=db.ref("sagarStock/products");entriesRef=db.ref("sagarStock/entries");ordersRef=db.ref("sagarStock/orders");productsRef.on("value",s=>{syncing=true;products=normalizeProducts(s.val());syncing=false;productsLoaded=true;fillNextProductCode();refresh();scheduleAutoLowStockOrderCleanup()},showError);entriesRef.on("value",s=>{syncing=true;entries=s.val()||[];syncing=false;entriesLoaded=true;refresh();scheduleAutoLowStockOrderCleanup()},showError);ordersRef.on("value",s=>{let v=s.val()||{};orders=Object.entries(v).map(([id,o])=>({...o,id}));renderOrders();dashboard();scheduleAutoLowStockOrderCleanup()},showError);runDailyCloudBackup()}
+function startApp(user){$("loginScreen").classList.add("hidden");$("app").style.display="block";$("loginMsg").textContent="";try{localStorage.removeItem(LAST_TAB_KEY);history.replaceState({sagarTab:"dashboard"},"","#dashboard");}catch(e){}handlingMobilePopState=true;mobileTabStack=[];mobileCurrentTab="dashboard";activateTab("dashboard",false);handlingMobilePopState=false;$("mainMenu").open=false;document.querySelectorAll("#mobileBottomNav button").forEach(x=>x.classList.toggle("active",x.dataset.mobileTab==="dashboard"));window.scrollTo({top:0,behavior:"auto"});dashboard();if(productsRef)productsRef.off();if(entriesRef)entriesRef.off();if(ordersRef)ordersRef.off();productsRef=db.ref("sagarStock/products");entriesRef=db.ref("sagarStock/entries");ordersRef=db.ref("sagarStock/orders");productsRef.on("value",s=>{syncing=true;products=normalizeProducts(s.val());syncing=false;productsLoaded=true;fillNextProductCode();refresh();scheduleAutoLowStockOrderCleanup()},showError);entriesRef.on("value",s=>{syncing=true;entries=s.val()||[];syncing=false;entriesLoaded=true;refresh();scheduleAutoLowStockOrderCleanup()},showError);ordersRef.on("value",s=>{let v=s.val()||{};orders=Object.entries(v).map(([id,o])=>({...o,id}));renderOrders();dashboard();scheduleAutoLowStockOrderCleanup()},showError);runDailyCloudBackup()}
 const DEVICE_PIN_SALT_KEY="sagarDevicePinSaltV1",DEVICE_PIN_HASH_KEY="sagarDevicePinHashV1";
 let authGateUser=null,forcePinReset=false;
 function showAuthStep(step,title){["emailStep","pinSetupStep","pinLoginStep"].forEach(id=>$(id).classList.toggle("hidden",id!==step));$("authTitle").textContent=title||"Sagar Sweets Secure Login";$("loginMsg").textContent="";}
