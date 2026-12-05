@@ -949,6 +949,13 @@ window.addEventListener("popstate",event=>{
 });
 // Native Android Back button uses this explicit in-app tab stack (not WebView URL history).
 window.handleAndroidBack=function(){
+  const drawer=document.getElementById("menuPage");
+  if(drawer&&drawer.classList.contains("erp-drawer-open")){
+    drawer.classList.remove("erp-drawer-open");
+    document.body.classList.remove("erp-drawer-visible");
+    document.querySelectorAll("#mobileBottomNav button").forEach(b=>b.classList.toggle("active",b.id==="mobileMenuButton"));
+    return;
+  }
   if(mobileCurrentTab!=="dashboard"){
     let previous="dashboard";
     while(mobileTabStack.length){
